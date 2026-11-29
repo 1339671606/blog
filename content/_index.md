@@ -24,23 +24,23 @@ approach:
     text: "写清结果判断与回退思路"
 topics:
   - title: "Linux"
-    label: "LINUX"
+    icon: topic-server
     text: "系统管理与日常排障"
     category: "Linux"
   - title: "数据库"
-    label: "DB"
+    icon: topic-database
     text: "安装、使用与故障处理"
     category: "数据库"
   - title: "Elastic Stack"
-    label: "ES"
+    icon: topic-layers
     text: "采集、检索与部署实践"
     category: "Elastic Stack"
   - title: "Shell"
-    label: "SH"
+    icon: topic-terminal
     text: "脚本编写与运维自动化"
     category: "Shell"
   - title: "部署实践"
-    label: "OPS"
+    icon: topic-deploy
     text: "从环境准备到服务运行"
     category: "部署实践"
 excludePosts:

@@ -25,6 +25,15 @@
             </div>
         </aside>
     </div>
-    <footer class="arrival-footer"><span>&copy; {{ now.Format "2006" }} proli</span><span>{{ len $posts }} 篇公开笔记 · 持续整理中</span></footer>
+    <footer class="arrival-footer">
+        <div class="arrival-signature">
+            {{- with resources.Get "img/welcome-husky-stamp.png" -}}
+                {{- $seal := .Resize "128x png" -}}
+                <span class="arrival-seal" aria-hidden="true" style="{{ printf "--arrival-seal-image: url('%s')" $seal.RelPermalink | safeCSS }}"></span>
+            {{- end -}}
+            <span>&copy; {{ now.Format "2006" }} proli</span>
+        </div>
+        <span>{{ len $posts }} 篇公开笔记 · 持续整理中</span>
+    </footer>
 </div>
 {{ end }}

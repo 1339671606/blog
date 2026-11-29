@@ -3,7 +3,7 @@
 .template-arrival main.main { padding-top: 0; gap: 0; }
 .arrival-shell {
     width: 100%; max-width: 1120px; min-height: 100vh; min-height: 100svh; margin: auto;
-    display: flex; flex-direction: column; padding: 28px 42px 22px; color: var(--cl-text-color);
+    display: flex; flex-direction: column; padding: 28px 42px 14px; color: var(--cl-text-color);
     *, *::before, *::after { box-sizing: border-box; }
     a:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: 5px; }
 }
@@ -46,10 +46,21 @@
 .arrival-note:hover h2 { color: var(--cl-accent-color); }
 .arrival-note-meta { display: flex; justify-content: space-between; gap: 14px; font-size: 1.05rem; color: var(--cl-control-text-color); }
 .arrival-note-meta > span { color: var(--cl-accent-color); font-size: 1.5rem; }
-.arrival-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 18px; border-top: 1px solid var(--cl-border-color); color: var(--cl-control-text-color); font-size: 1.05rem; }
+.arrival-footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 14px; padding-top: 7px; border-top: 1px solid var(--cl-border-color);
+    color: var(--cl-control-text-color); font-size: 1.05rem;
+}
+.arrival-signature { display: inline-flex; align-items: center; gap: 8px; }
+.arrival-seal {
+    display: block; flex: 0 0 auto; width: 40px; height: 40px;
+    background-color: var(--cl-accent-color); opacity: .72;
+    -webkit-mask: var(--arrival-seal-image) center / contain no-repeat;
+    mask: var(--arrival-seal-image) center / contain no-repeat;
+}
 @media (max-width: 900px) { .arrival-stage { gap: 34px; } .arrival-shell { padding-inline: 32px; } .arrival-paper { padding: 23px; } }
 @media (max-width: 767px) {
-    .arrival-shell { padding: 20px 24px; }
+    .arrival-shell { padding: 20px 24px 14px; }
     .arrival-brand { font-size: 1.3rem; }
     .arrival-stage { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 40px 0; }
     .arrival-intro h1 { font-size: clamp(4.8rem, 14vw, 6.5rem); margin-top: 25px; }
@@ -62,4 +73,5 @@
     .arrival-paper-quote br { display: none; }
     .arrival-note { padding-top: 18px; }
     .arrival-footer { font-size: 1rem; }
+    .arrival-seal { width: 34px; height: 34px; }
 }

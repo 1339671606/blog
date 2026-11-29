@@ -60,12 +60,15 @@
         content: "";
         position: absolute;
         z-index: -1;
-        inset: 0;
-        background-image: radial-gradient(var(--cl-border-color) 0.8px, transparent 0.8px);
-        background-size: 16px 16px;
-        opacity: 0.38;
-        -webkit-mask-image: linear-gradient(120deg, transparent 25%, #000 100%);
-        mask-image: linear-gradient(120deg, transparent 25%, #000 100%);
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        width: 52%;
+        height: 64%;
+        background-image: radial-gradient(circle, var(--cl-control-text-color) 0.75px, transparent 1.2px);
+        background-size: 14px 14px;
+        opacity: 0.24;
+        -webkit-mask-image: radial-gradient(ellipse at top right, #000 12%, rgba(0, 0, 0, .7) 42%, transparent 76%);
+        mask-image: radial-gradient(ellipse at top right, #000 12%, rgba(0, 0, 0, .7) 42%, transparent 76%);
         pointer-events: none;
     }
 
@@ -209,7 +212,107 @@
     color: var(--cl-accent-color);
 }
 
-.welcome-workflow { margin-bottom: 22px; }
+.welcome-note-process {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+/* A terminal and three ports, drawn from the same colors as the note card. */
+.welcome-circuit {
+    --circuit-line: color-mix(in srgb, var(--cl-control-text-color) 55%, var(--cl-quote-bg-color));
+    position: relative;
+    width: 12em;
+    height: 9.4em;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+.welcome-circuit-terminal {
+    position: absolute;
+    inset: 0 1.35em auto;
+    height: 5.75em;
+    border: 1px solid var(--circuit-line);
+    border-radius: .7em;
+    background: color-mix(in srgb, var(--cl-bg-color) 50%, transparent);
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        background: var(--circuit-line);
+    }
+    &::before { inset: 1.4em 0 auto; height: 1px; opacity: .7; }
+    &::after {
+        inset: .57em auto auto .65em;
+        width: .32em;
+        height: .32em;
+        border-radius: 50%;
+        box-shadow: .58em 0 var(--circuit-line), 1.16em 0 var(--circuit-line);
+    }
+}
+
+.welcome-circuit-prompt {
+    position: absolute;
+    inset: 3em auto auto 1.25em;
+    width: 2.45em;
+    height: .8em;
+
+    &::before {
+        content: "";
+        position: absolute;
+        width: .64em;
+        height: .64em;
+        border: solid var(--circuit-line);
+        border-width: 1px 1px 0 0;
+        transform: rotate(45deg);
+    }
+    &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 1.22em;
+        height: 1px;
+        background: var(--circuit-line);
+    }
+}
+
+.welcome-circuit-branches {
+    position: absolute;
+    inset: 7.1em .75em auto;
+    height: 1.9em;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--circuit-line);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -1.4em auto 0 50%;
+        border-left: 1px solid var(--circuit-line);
+    }
+    > span {
+        position: relative;
+        height: 100%;
+        border-left: 1px solid var(--circuit-line);
+    }
+    > span::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: .64em;
+        height: .64em;
+        transform: translate(-50%, 50%);
+        border: 1px solid var(--circuit-line);
+        border-radius: 50%;
+        background: var(--cl-quote-bg-color);
+    }
+    > span:nth-child(2)::after {
+        border-color: var(--cl-accent-color);
+        background: var(--cl-accent-color);
+    }
+}
 
 .welcome-step {
     position: relative;
@@ -326,7 +429,7 @@
     }
 
     h3 {
-        margin: 17px 0 7px;
+        margin: 12px 0 7px;
         color: var(--cl-heading-color);
         font-size: 1.35rem;
         font-weight: 600;
@@ -350,11 +453,14 @@
     font-size: 1.3rem;
 }
 
-.welcome-topic-label {
-    font-family: var(--cl-font-mono);
-    font-size: 0.95rem;
-    letter-spacing: 0.07em;
+.welcome-topic-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
     color: var(--cl-accent-color);
+
+    svg { width: 23px; height: 23px; }
 }
 
 .welcome-reading { margin-top: 32px; }
@@ -481,6 +587,8 @@
     .welcome-intro-footnote { margin-top: 24px; font-size: 1rem; }
     .welcome-note { padding: 23px; border-radius: 17px; }
     .welcome-note h2 { font-size: 2.2rem; }
+    .welcome-intro::before { width: 58%; height: 48%; background-size: 12px 12px; opacity: .19; }
+    .welcome-circuit { font-size: 8px; }
     .welcome-section-heading { display: block; }
     .welcome-section-heading h2 { font-size: 2.3rem; }
     .welcome-section-heading > p { margin-top: 8px; }
@@ -488,7 +596,7 @@
     .welcome-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .welcome-topic { padding: 16px 13px; }
     .welcome-topic:last-child { grid-column: span 2; }
-    .welcome-topic h3 { margin-top: 14px; }
+    .welcome-topic h3 { margin-top: 10px; }
     .welcome-reading { margin-top: 27px; }
     .welcome-post { padding: 20px; }
     .welcome-post h3 { font-size: 2rem; }
