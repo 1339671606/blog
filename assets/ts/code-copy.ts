@@ -1,8 +1,10 @@
+import { setupCodeWrapping } from './code-wrap';
+
 const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CHECK_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 function attachCopyButton(container: HTMLElement, getText: () => string) {
-    if (container.querySelector(':scope > .copyCodeButton')) return;
+    if (!navigator.clipboard || container.querySelector(':scope > .copyCodeButton')) return;
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -36,11 +38,6 @@ function attachCopyButton(container: HTMLElement, getText: () => string) {
 }
 
 export function setupCodeCopy() {
-    if (!navigator.clipboard) {
-        console.warn('Clipboard API not supported, copy button will not work.');
-        return;
-    }
-
     document.querySelectorAll<HTMLElement>('.article-content div.highlight').forEach(highlight => {
         const codeBlock = highlight.querySelector('code[data-lang]') || highlight.querySelector('code');
         if (!codeBlock) return;
@@ -59,4 +56,5 @@ export function setupCodeCopy() {
         wrapper.appendChild(pre);
         attachCopyButton(wrapper, () => code?.textContent ?? pre.textContent ?? '');
     });
+    setupCodeWrapping();
 }

@@ -1,6 +1,7 @@
 import { setupCodeLineNumbers } from "./code-lines";
 import { setupReadingNavigation } from "./reading-navigation";
 import { setupSearchTarget } from "./search-target";
+import { setupReadingResume } from "./reading-resume";
 import { setupOutputFolds } from "./output-fold";
 
 function setupVisibleAccents() {
@@ -157,6 +158,7 @@ function setupProjectUI() {
     setupReadingTools();
     setupReaderMode();
     setupSchemeButton();
+    setupReadingResume();
     setupSearchTarget();
     setupOutputFolds();
     setupCodeLineNumbers();

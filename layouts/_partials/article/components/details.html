@@ -105,4 +105,5 @@
         {{ end }}
     </footer>
     {{ end }}
+    {{ if $hasReader }}<a class="reading-resume" data-resume-key="{{ printf "proli:section:v1:%s" $Page.RelPermalink }}" hidden></a>{{ end }}
 </div>

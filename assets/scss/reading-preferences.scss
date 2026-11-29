@@ -1,0 +1,57 @@
+.article-content {
+    .code-wrap-toggle {
+        display: block;
+        margin: 0 34px 6px auto;
+        min-height: 28px;
+        padding: 3px 8px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--cl-control-text-color);
+        font: 1.2rem/1.4 var(--cl-font-ui);
+        cursor: pointer;
+
+        &[hidden] { display: none; }
+        &:hover, &[aria-pressed="true"] { color: var(--cl-accent-color); background: var(--cl-item-hover-bg-color); }
+        &:focus-visible { outline: 2px solid var(--cl-accent-color); }
+    }
+    .highlight:has(> .code-wrap-toggle:not([hidden])) { padding-top: 7px; }
+    .codeblock-plain:has(> .code-wrap-toggle:not([hidden])) {
+        padding: 7px 0 0;
+        border: 1px solid var(--cl-code-border-color);
+        border-radius: 8px;
+        background: var(--cl-code-bg-color);
+        > .code-wrap-toggle { margin-inline-end: 44px; }
+        > pre { padding-top: 0; border: 0; box-shadow: none; background: transparent; }
+    }
+    .output-fold > .codeblock-plain:has(> .code-wrap-toggle:not([hidden])) { border: 0; }
+    pre.numbered-code.code-wrapped {
+        > code { flex: 1 1 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .code-gutter::before { content: none; }
+        .code-gutter > span { position: absolute; inset-inline-end: .65em; }
+        .code-gutter > span::before { content: attr(data-number); }
+    }
+}
+.article-details .reading-resume {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 4px 0;
+    color: var(--cl-accent-color);
+    font: 1.35rem/1.6 var(--cl-font-ui);
+    overflow-wrap: anywhere;
+    &:hover, &:focus-visible { text-decoration: underline; }
+    &[hidden] { display: none; }
+}
+@media (pointer: coarse) {
+    .article-content .highlight.code-copy-above,
+    .article-content .codeblock-plain.code-copy-above > pre { padding-top: 44px; }
+    .article-content .code-copy-above > .copyCodeButton { width: 34px; height: 34px; }
+    .article-content .code-wrap-toggle { min-height: 34px; min-width: 44px; }
+    .article-content :is(.highlight, .codeblock-plain):has(> .code-wrap-toggle:not([hidden])) > .copyCodeButton {
+        width: 34px; height: 34px;
+    }
+    .article-details .reading-resume { padding-block: 8px; }
+}
+@media print {
+    .article-content .code-wrap-toggle, .article-details .reading-resume { display: none; }
+}
