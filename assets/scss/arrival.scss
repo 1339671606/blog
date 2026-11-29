@@ -58,6 +58,15 @@
     -webkit-mask: var(--arrival-seal-image) center / contain no-repeat;
     mask: var(--arrival-seal-image) center / contain no-repeat;
 }
+@keyframes arrival-stamp {
+    from { opacity: .32; transform: translateY(-2px) rotate(-4deg) scale(1.09); }
+    70% { opacity: .82; transform: scale(.985); }
+    to { opacity: .72; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .arrival-seal.has-entered { animation: arrival-stamp .36s ease-out; }
+}
+
 @media (max-width: 900px) { .arrival-stage { gap: 34px; } .arrival-shell { padding-inline: 32px; } .arrival-paper { padding: 23px; } }
 @media (max-width: 767px) {
     .arrival-shell { padding: 20px 24px 14px; }

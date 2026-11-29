@@ -2,21 +2,8 @@
 {{- $IsList := .IsList -}}
 {{- $Page := .Page -}}
 <div class="article-details">
-    {{ if and (not $IsList) (in $Page.Site.Params.mainSections $Page.Type) }}
-    <div class="article-reader-toolbar">
-        {{ with $Page.GetTerms "categories" }}<button type="button" class="reading-context-trigger" data-reading-open="notes" aria-haspopup="dialog" aria-controls="related-notes-dialog">同类笔记</button>{{ end }}
-        {{ if $Page.Scratch.Get "TOCEnabled" }}<button type="button" class="reading-context-trigger reading-mobile-toc" data-reading-toc aria-haspopup="dialog" aria-controls="reading-toc-dialog">文章目录</button>{{ end }}
-        <button type="button" class="reader-mode-toggle" data-reader-toggle data-reader-key="{{ printf "proli:%s:reader-mode:v1" $Page.Site.Home.RelPermalink }}" aria-controls="site-navigation" aria-pressed="false" title="收起左侧导航，扩大正文">
-            <span aria-hidden="true">{{ partial "helper/icon" "reader" }}</span><span data-reader-label>沉浸阅读</span>
-        </button>
-        {{ if $Page.Site.Params.colorScheme.toggle }}
-        <button type="button" class="scheme-toggle reader-scheme-toggle" data-scheme-proxy aria-label="切换为暗色模式" title="切换为暗色模式" aria-pressed="false">
-            <span class="scheme-icon scheme-icon-moon" aria-hidden="true">{{ partial "helper/icon" "scheme-moon" }}</span>
-            <span class="scheme-icon scheme-icon-sun" aria-hidden="true">{{ partial "helper/icon" "scheme-sun" }}</span>
-        </button>
-        {{ end }}
-    </div>
-    {{ end }}
+    {{ $hasReader := and (not $IsList) (in $Page.Site.Params.mainSections $Page.Type) }}
+    {{ if $hasReader }}<div class="article-reader-row">{{ end }}
     {{ if $Page.Params.categories }}
     <header class="article-category">
         {{ range ($Page.GetTerms "categories") }}
@@ -28,6 +15,21 @@
             </a>
         {{ end }}
     </header>
+    {{ end }}
+    {{ if $hasReader }}
+    <div class="article-reader-toolbar">
+        {{ if $Page.Scratch.Get "TOCEnabled" }}<button type="button" class="reading-context-trigger reading-mobile-toc" data-reading-toc aria-haspopup="dialog" aria-controls="reading-toc-dialog">文章目录</button>{{ end }}
+        <button type="button" class="reader-mode-toggle" data-reader-toggle data-reader-key="{{ printf "proli:%s:reader-mode:v1" $Page.Site.Home.RelPermalink }}" aria-controls="site-navigation" aria-pressed="false" aria-label="开启沉浸阅读" title="开启沉浸阅读">
+            <span aria-hidden="true">{{ partial "helper/icon" "reader" }}</span><span class="reader-exit-label" aria-hidden="true">退出</span>
+        </button>
+        {{ if $Page.Site.Params.colorScheme.toggle }}
+        <button type="button" class="scheme-toggle reader-scheme-toggle" data-scheme-proxy aria-label="切换为暗色模式" title="切换为暗色模式" aria-pressed="false">
+            <span class="scheme-icon scheme-icon-moon" aria-hidden="true">{{ partial "helper/icon" "scheme-moon" }}</span>
+            <span class="scheme-icon scheme-icon-sun" aria-hidden="true">{{ partial "helper/icon" "scheme-sun" }}</span>
+        </button>
+        {{ end }}
+    </div>
+    </div>
     {{ end }}
 
     <div class="article-title-wrapper">

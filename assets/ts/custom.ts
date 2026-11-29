@@ -1,15 +1,46 @@
+import { setupCodeLineNumbers } from "./code-lines";
 import { setupReadingNavigation } from "./reading-navigation";
 import { setupSearchTarget } from "./search-target";
+import { setupOutputFolds } from "./output-fold";
+
+function setupVisibleAccents() {
+    const accents = document.querySelectorAll<HTMLElement>(".welcome-circuit, .arrival-seal");
+    if (!accents.length || !("IntersectionObserver" in window) ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.intersectionRatio < .5) continue;
+            entry.target.classList.add("has-entered");
+            observer.unobserve(entry.target);
+        }
+    }, { threshold: .5 });
+
+    for (const accent of accents) {
+        const disclosure = accent.closest("details");
+        if (disclosure && !disclosure.open) {
+            disclosure.addEventListener("toggle", () => {
+                if (disclosure.open) observer.observe(accent);
+            }, { once: true });
+        } else {
+            observer.observe(accent);
+        }
+    }
+}
 
 /* Project reading controls. Stack retains its TOC, code-copy and image behavior. */
 function setupReadingTools() {
     const tools = document.querySelector<HTMLElement>(".reading-tools");
     if (!tools) return;
+    const hasRelatedNotes = document.documentElement.classList.contains("reading-navigation-ready")
+        && !!tools.querySelector('[data-reading-open="notes"]');
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const behavior = (): ScrollBehavior => reduced.matches ? "auto" : "smooth";
     let queued = false;
     const update = () => {
-        tools.hidden = window.scrollY < Math.min(600, window.innerHeight * 0.75);
+        const nearTop = window.scrollY < Math.min(600, window.innerHeight * 0.75);
+        tools.classList.toggle("at-article-start", nearTop);
+        tools.hidden = nearTop && !hasRelatedNotes;
         queued = false;
     };
     window.addEventListener("scroll", () => {
@@ -32,8 +63,7 @@ function setupReaderMode() {
         const active = focused();
         toggle.setAttribute("aria-pressed", String(active));
         toggle.setAttribute("aria-label", active ? "退出沉浸阅读" : "开启沉浸阅读");
-        toggle.title = active ? "恢复左侧导航（Esc）" : "收起左侧导航，扩大正文";
-        toggle.querySelector<HTMLElement>("[data-reader-label]")!.textContent = active ? "退出沉浸" : "沉浸阅读";
+        toggle.title = active ? "退出沉浸阅读（Esc）" : "开启沉浸阅读";
     };
     const setMode = (active: boolean) => {
         const anchor = [...document.querySelectorAll<HTMLElement>(".article-content > *")]
@@ -122,11 +152,14 @@ function setupSearchShortcut() {
 }
 
 function setupProjectUI() {
+    setupVisibleAccents();
     setupReadingNavigation();
     setupReadingTools();
     setupReaderMode();
     setupSchemeButton();
     setupSearchTarget();
+    setupOutputFolds();
+    setupCodeLineNumbers();
     setupSearchShortcut();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupProjectUI);

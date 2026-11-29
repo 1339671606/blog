@@ -27,6 +27,25 @@
 }
 .reading-drawer[open] { display: flex; flex-direction: column; }
 .reading-drawer::backdrop { background: rgba(30, 25, 20, .28); }
+@media (prefers-reduced-motion: no-preference) {
+    #related-notes-dialog {
+        opacity: 0;
+        transform: translateX(12px);
+        transition: opacity .15s ease-out, transform .15s ease-out,
+                    display .15s allow-discrete, overlay .15s allow-discrete;
+        &[open] { opacity: 1; transform: none; }
+        &::backdrop {
+            opacity: 0;
+            transition: opacity .15s ease-out, display .15s allow-discrete, overlay .15s allow-discrete;
+        }
+        &[open]::backdrop { opacity: 1; }
+    }
+    @starting-style {
+        #related-notes-dialog[open] { opacity: 0; transform: translateX(12px); }
+        #related-notes-dialog[open]::backdrop { opacity: 0; }
+    }
+}
+
 .reading-drawer-header { display: flex; justify-content: space-between; gap: 18px; padding: 28px 28px 20px; border-bottom: 1px solid var(--cl-border-color); }
 .reading-drawer-eyebrow { margin: 0 0 12px; font: 1rem var(--cl-font-mono); letter-spacing: .13em; color: var(--cl-accent-color); }
 .reading-drawer-header h2 { margin: 0; font: 600 2.5rem/1.4 var(--cl-font-body); color: var(--cl-heading-color); }
@@ -58,14 +77,42 @@
 .reading-drawer-toc a:hover, .reading-drawer-toc a[aria-current=location] { color: var(--cl-accent-color); background: var(--cl-quote-bg-color); }
 .reading-drawer-toc a[aria-current=location] { border-left-color: var(--cl-accent-color); font-weight: 600; }
 .reading-drawer :is(a,button):focus-visible, .article-series a:focus-visible, .reading-context-trigger:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: 3px; }
+.reading-tools .related-notes-icon {
+    display: inline-flex;
+    svg { width: 18px; height: 18px; stroke-width: 1.65; }
+}
 .reading-tools [data-reading-open] { display: none; }
 .reading-navigation-ready .reading-tools [data-reading-open] { display: inline-flex; }
+.reading-tools.at-article-start > button:not([data-reading-open="notes"]) { display: none !important; }
+@media print { .reading-tools { display: none !important; } }
 .search-reading-hint { display: flex; align-items: center; gap: 12px; position: sticky; top: 12px; z-index: 35; margin: 0 var(--card-padding) 16px; padding: 10px 12px; border: 1px solid var(--cl-border-color); border-radius: 9px; background: var(--cl-quote-bg-color); color: var(--cl-control-text-color); font: 1.25rem/1.6 var(--cl-font-ui); box-shadow: var(--shadow-l1); }
 .search-reading-hint > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .search-reading-hint a { flex-shrink: 0; color: var(--cl-accent-color); }
 .search-reading-hint button { flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 2rem; cursor: pointer; }
 .article-content .search-reading-match { background: var(--cl-select-text-bg-color); color: var(--cl-heading-color); border-radius: 3px; }
 .search-reading-hint + .main-article .article-content [id], .search-reading-match { scroll-margin-top: 90px; }
+.article-content .search-landing { position: relative; }
+.article-content .search-landing::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -10px;
+    top: .15em;
+    width: 3px;
+    height: .95em;
+    border-radius: 3px;
+    background: var(--cl-accent-color);
+    pointer-events: none;
+}
+/* Introductory text can match before the first section heading. */
+.article-content mark.search-landing::before { content: none; }
+.article-content mark.search-landing { text-decoration: underline solid var(--cl-accent-color) 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .article-content .search-landing::before { animation: search-landing-ink 1.6s ease-out both; }
+}
+@keyframes search-landing-ink {
+    0%, 65% { opacity: .9; }
+    to { opacity: 0; }
+}
 .blog-search-section { color: var(--cl-accent-color); font-size: 1.2rem; margin-top: 12px; line-height: 1.7; }
 .reading-mobile-toc { display: none !important; }
 @media (max-width: 1023px) {

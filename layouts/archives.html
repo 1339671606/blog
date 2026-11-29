@@ -54,31 +54,37 @@
                 <span>{{ len .Pages }} 篇笔记</span>
                 <div aria-hidden="true"></div>
             </div>
-            <ol class="archive-entry-list">
-                {{- range .Pages -}}
-                <li>
-                    <a class="archive-entry" href="{{ .RelPermalink }}">
-                        <div class="archive-entry-date">
-                            <span>{{ .Params.dateLabel | default "发布日期" }}</span>
-                            {{- if not .Date.IsZero -}}
-                            <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time>
-                            {{- else -}}
-                            <span class="archive-date-missing">待补充</span>
-                            {{- end -}}
-                        </div>
-                        <div class="archive-entry-info">
-                            <h3>{{ .Title }}</h3>
-                            <div class="archive-entry-meta">
-                                {{- range first 1 (.GetTerms "categories") -}}<span class="archive-entry-category">{{ .LinkTitle }}</span>{{- end -}}
-                                {{- if .Draft -}}<span class="archive-draft">草稿</span>{{- end -}}
-                                <span>约 {{ .ReadingTime }} 分钟阅读</span>
-                            </div>
-                        </div>
-                        <span class="archive-entry-arrow" aria-hidden="true">↗</span>
-                    </a>
-                </li>
+            {{- $undated := eq .Key "0001" -}}
+            {{- range .Pages.GroupByDate "01" -}}
+            <div class="archive-month">
+                {{- if not $undated -}}
+                <h3 class="archive-month-name"><time datetime="{{ $id }}-{{ .Key }}">{{ (index .Pages 0).Date.Format "1" }} 月</time></h3>
                 {{- end -}}
-            </ol>
+                <ol class="archive-entry-list" aria-label="{{ if $undated }}未标注日期{{ else }}{{ $id }} 年 {{ .Key }} 月{{ end }}">
+                    {{- range .Pages -}}
+                    <li>
+                        <a class="archive-entry" href="{{ .RelPermalink }}">
+                            <span class="archive-entry-date">
+                                {{- if .Date.IsZero -}}待补充{{- else -}}
+                                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02" }} 日</time>
+                                <span>{{ .Params.dateLabel | default "发布日期" }}</span>
+                                {{- end -}}
+                            </span>
+                            <span class="archive-entry-info">
+                                <span class="archive-entry-title">{{ .Title }}</span>
+                                <span class="archive-entry-meta">
+                                    {{- range first 1 (.GetTerms "categories") -}}<span>{{ .LinkTitle }}</span>{{- end -}}
+                                    {{- if .Draft -}}<span class="archive-draft">草稿</span>{{- end -}}
+                                    <span>约 {{ .ReadingTime }} 分钟阅读</span>
+                                </span>
+                            </span>
+                            <span class="archive-entry-arrow" aria-hidden="true">↗</span>
+                        </a>
+                    </li>
+                    {{- end -}}
+                </ol>
+            </div>
+            {{- end -}}
         </section>
         {{- else -}}
         <div class="archive-empty">

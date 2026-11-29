@@ -773,5 +773,40 @@ body {
 @import "mermaid";
 
 @import "reading-navigation";
+@import "output-fold";
+
+/* The code sets the height. Folding a log clips its gutter at the very same row. */
+.article-content pre.numbered-code {
+    display: flex;
+    align-items: stretch;
+
+    > code { flex: none; }
+    .line { margin-inline-start: 0; }
+    .code-gutter {
+        position: relative;
+        flex: none;
+        box-sizing: content-box;
+        width: var(--number-width);
+        padding-inline-end: .65em;
+        margin-inline-end: .75em;
+        border-inline-end: 1px solid var(--cl-border-color);
+        overflow: hidden;
+        color: var(--cl-control-text-color);
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        user-select: none;
+        pointer-events: none;
+
+        &::before {
+            content: attr(data-numbers);
+            position: absolute;
+            inset: 0 .65em 0 0;
+            white-space: pre;
+            text-align: end;
+        }
+    }
+}
+
+
 
 @import "resources";

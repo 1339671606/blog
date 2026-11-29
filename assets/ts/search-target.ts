@@ -7,12 +7,12 @@ export function setupSearchTarget() {
     const pattern = new RegExp(terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
     let anchor = "";
     try { anchor = decodeURIComponent(location.hash.slice(1)); } catch { }
-    const heading = anchor ? document.getElementById(anchor) : null;
     const headings = [...content.querySelectorAll<HTMLElement>("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]")];
+    const heading = headings.find(element => element.id === anchor);
     const nextHeading = heading ? headings[headings.indexOf(heading) + 1] : headings[0];
     const range = document.createRange();
     range.selectNodeContents(content);
-    if (heading && content.contains(heading)) range.setStartBefore(heading);
+    if (heading) range.setStartBefore(heading);
     if (nextHeading && nextHeading !== heading) range.setEndBefore(nextHeading);
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
@@ -47,12 +47,18 @@ export function setupSearchTarget() {
     url.searchParams.set("keyword", query); back.href = url.href; back.textContent = "返回搜索";
     const clear = document.createElement("button");
     clear.type = "button"; clear.textContent = "×"; clear.setAttribute("aria-label", "清除搜索高亮");
+    const destination = heading || marks[0];
     clear.addEventListener("click", () => {
+        destination?.classList.remove("search-landing");
         for (const mark of marks) mark.replaceWith(...mark.childNodes);
         hint.remove();
         const clean = new URL(location.href); clean.searchParams.delete("find"); history.replaceState(null, "", clean);
     });
     hint.append(label, back, clear); content.closest(".main-article")!.before(hint);
-    const destination = heading || marks[0];
-    if (destination) requestAnimationFrame(() => destination.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior }));
+    if (destination) requestAnimationFrame(() => {
+        if (!hint.isConnected) return;
+        destination.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
+        destination.classList.add("search-landing");
+        window.setTimeout(() => destination.classList.remove("search-landing"), 1600);
+    });
 }

@@ -1,4 +1,4 @@
-/* Standalone welcome page: editorial typography, warm bento layout, no new scripts. */
+/* Homepage typography, topic cards and terminal illustration. */
 .template-welcome {
     --welcome-button-bg: #98552f;
     --welcome-button-text: #faf9f5;
@@ -314,6 +314,47 @@
     }
 }
 
+/* A single signal follows the centre wire, then the node settles. */
+@keyframes welcome-wire-signal {
+    0% { opacity: 0; transform: translateY(0); }
+    18%, 86% { opacity: .85; }
+    100% { opacity: 0; transform: translateY(3.05em); }
+}
+@keyframes welcome-node-ring {
+    from { opacity: .65; transform: translate(-50%, 50%) scale(.8); }
+    to { opacity: 0; transform: translate(-50%, 50%) scale(1.85); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .welcome-circuit.has-entered .welcome-circuit-branches {
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: -1.4em;
+            width: 2px;
+            height: .34em;
+            border-radius: 2px;
+            background: var(--cl-accent-color);
+            opacity: 0;
+            animation: welcome-wire-signal .55s ease-in-out .12s;
+        }
+
+        > span:nth-child(2)::before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: .64em;
+            height: .64em;
+            border: 1px solid var(--cl-accent-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: welcome-node-ring .35s ease-out .59s;
+        }
+    }
+}
+
 .welcome-step {
     position: relative;
     display: flex;
@@ -422,11 +463,21 @@
     background: var(--cl-bg-color);
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 
-    &:hover {
-        transform: translateY(-3px);
-        border-color: var(--cl-quote-border-color);
-        box-shadow: var(--shadow-l1);
+    &:focus-visible { --topic-engaged: 1; }
+    @media (hover: hover) and (pointer: fine) {
+        &:hover { --topic-engaged: 1; }
     }
+    @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(calc(-2px * var(--topic-engaged, 0)));
+        .welcome-topic-icon {
+            transform: rotate(calc(-4deg * var(--topic-engaged, 0)));
+        }
+        .welcome-topic-arrow {
+            transform: translate(calc(2px * var(--topic-engaged, 0)), calc(-2px * var(--topic-engaged, 0)));
+        }
+        .welcome-topic-icon, .welcome-topic-arrow { transition: transform .16s ease-out; }
+    }
+    &:active { background: var(--cl-quote-bg-color); }
 
     h3 {
         margin: 12px 0 7px;
