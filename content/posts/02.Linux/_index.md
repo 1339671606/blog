@@ -5,4 +5,6 @@ weight: 1
 cascade:
   type: posts
   categories: ["Linux"]
+aliases:
+  - "/posts/01.linux/"
 ---

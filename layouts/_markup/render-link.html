@@ -1,0 +1,9 @@
+{{- $href := .Destination -}}
+{{- if findRE `(?i)^[^:/?#][^:?#]*\.md(?:[?#]|$)` $href -}}
+    {{- $url := urls.Parse $href -}}
+    {{- with .PageInner.GetPage $url.Path -}}
+        {{- $suffix := replaceRE `^[^?#]*` "" $href -}}
+        {{- $href = printf "%s%s" .RelPermalink $suffix -}}
+    {{- end -}}
+{{- end -}}
+<a class="link" href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>
