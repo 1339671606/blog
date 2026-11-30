@@ -22,27 +22,12 @@ approach:
     text: "保留命令、配置和关键细节"
   - title: "留下验证"
     text: "写清结果判断与回退思路"
-topics:
-  - title: "Linux"
-    icon: topic-server
-    text: "系统管理与日常排障"
-    category: "Linux"
-  - title: "数据库"
-    icon: topic-database
-    text: "安装、使用与故障处理"
-    category: "数据库"
-  - title: "Elastic Stack"
-    icon: topic-layers
-    text: "采集、检索与部署实践"
-    category: "Elastic Stack"
-  - title: "Shell"
-    icon: topic-terminal
-    text: "脚本编写与运维自动化"
-    category: "Shell"
-  - title: "部署实践"
-    icon: topic-deploy
-    text: "从环境准备到服务运行"
-    category: "部署实践"
+topicIcons:
+  linux: topic-server
+  数据库: topic-database
+  elastic stack: topic-layers
+  shell: topic-terminal
+  部署实践: topic-deploy
 excludePosts:
   - "posts/博客预览测试.md"
 ---

@@ -450,7 +450,7 @@
 
 .welcome-topics {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
 }
 
@@ -503,6 +503,8 @@
     color: var(--cl-control-text-color);
     font-size: 1.3rem;
 }
+
+.welcome-topic-count { margin-inline-start: auto; font-size: 1.1rem; }
 
 .welcome-topic-icon {
     display: inline-grid;
@@ -622,7 +624,6 @@
     .welcome-workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .welcome-step { padding-bottom: 0; }
     .welcome-step::after { display: none; }
-    .welcome-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .welcome-reading-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -646,7 +647,7 @@
     .welcome-section-heading > .welcome-text-link { margin-top: 9px; }
     .welcome-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .welcome-topic { padding: 16px 13px; }
-    .welcome-topic:last-child { grid-column: span 2; }
+    .welcome-topic:last-child:nth-child(odd) { grid-column: span 2; }
     .welcome-topic h3 { margin-top: 10px; }
     .welcome-reading { margin-top: 27px; }
     .welcome-post { padding: 20px; }

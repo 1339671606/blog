@@ -33,37 +33,45 @@
         </details>
     </section>
 
-    <section class="welcome-topics-section" aria-labelledby="welcome-topics-title">
-        <div class="welcome-section-heading">
-            <div><p class="welcome-overline">EXPLORE</p><h2 id="welcome-topics-title">沿着问题，找到笔记</h2></div>
-            <p>选择一个方向，按分类浏览</p>
-        </div>
-        <div class="welcome-topics">
-            {{ range .Params.topics }}
-            {{- $term := $.Site.GetPage (printf "/categories/%s" (lower (replace .category " " "-"))) -}}
-            {{- if not $term -}}{{- errorf "Homepage category %q has no taxonomy page" .category -}}{{- end -}}
-            <a class="welcome-topic" href="{{ $term.RelPermalink }}">
-                <div class="welcome-topic-top" aria-hidden="true">
-                    <span class="welcome-topic-icon">{{ partial "helper/icon" (.icon | default "folder") }}</span>
-                    <span class="welcome-topic-arrow">↗</span>
-                </div>
-                <h3>{{ .title }}</h3>
-                <p>{{ .text }}</p>
-            </a>
-            {{ end }}
-        </div>
-    </section>
-
     {{- $sections := .Site.Params.mainSections | default (slice "posts") -}}
     {{- $excluded := .Params.excludePosts | default (slice) -}}
     {{- $posts := slice -}}
-    {{- range .Site.RegularPages -}}
+    {{- range (where .Site.RegularPages "Draft" false) -}}
         {{- if in $sections .Type -}}
             {{- $filePath := "" -}}
             {{- with .File -}}{{- $filePath = replace .Path "\\" "/" -}}{{- end -}}
             {{- if not (in $excluded $filePath) -}}{{- $posts = $posts | append . -}}{{- end -}}
         {{- end -}}
     {{- end -}}
+    {{- $topics := slice -}}
+    {{- range .Site.Taxonomies.categories.ByCount -}}
+        {{- $count := len (intersect .Page.RegularPages $posts) -}}
+        {{- if $count -}}
+            {{- $topics = $topics | append (dict "term" .Page "count" $count) -}}
+        {{- end -}}
+    {{- end -}}
+    {{ with $topics }}
+    <section class="welcome-topics-section" aria-labelledby="welcome-topics-title">
+        <div class="welcome-section-heading">
+            <div><p class="welcome-overline">EXPLORE</p><h2 id="welcome-topics-title">沿着问题，找到笔记</h2></div>
+            <p>选择一个方向，按分类浏览</p>
+        </div>
+        <div class="welcome-topics">
+            {{ range . }}
+            <a class="welcome-topic" href="{{ .term.RelPermalink }}">
+                <div class="welcome-topic-top">
+                    <span class="welcome-topic-icon" aria-hidden="true">{{ partial "helper/icon" (index $.Params.topicIcons (lower .term.LinkTitle) | default "folder") }}</span>
+                    <span class="welcome-topic-count">{{ .count }} 篇笔记</span>
+                    <span class="welcome-topic-arrow" aria-hidden="true">↗</span>
+                </div>
+                <h3>{{ .term.LinkTitle }}</h3>
+                {{ with .term.Description }}<p>{{ . }}</p>{{ end }}
+            </a>
+            {{ end }}
+        </div>
+    </section>
+    {{ end }}
+
     <section class="welcome-reading" aria-labelledby="welcome-reading-title">
         <div class="welcome-section-heading">
             <div><p class="welcome-overline">KEEP READING</p><h2 id="welcome-reading-title">从一篇笔记开始</h2></div>
@@ -76,7 +84,7 @@
                     <div>
                         <span class="welcome-post-label">技术笔记</span>
                         <h3>{{ .Title }}</h3>
-                        <p>{{ with .Description }}{{ . }}{{ else }}查看完整笔记与操作示例{{ end }}</p>
+                        {{ with (.Description | default .Summary | plainify | htmlUnescape | strings.TrimSpace) }}<p>{{ . | truncate 85 }}</p>{{ end }}
                         <div class="welcome-post-meta">
                             {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Params.dateLabel | default "发布日期" }}：{{ .Date.Format "2006-01-02" }}</time><span aria-hidden="true">·</span>{{ end }}
                             <span>约 {{ .ReadingTime }} 分钟阅读</span>

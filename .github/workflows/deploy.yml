@@ -55,6 +55,9 @@ jobs:
           hugo version
           hugo --gc --minify --baseURL "$PAGES_BASE_URL/"
 
+      - name: Check in-page article links
+        run: python3 scripts/check_article_anchors.py public/posts
+
       - name: Check published website size
         run: |
           python3 - <<'PY'
