@@ -2,12 +2,12 @@
 .arrival-header #dark-mode-toggle.scheme-toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 0;
     width: 44px; height: 44px; min-height: 44px; padding: 10px;
-    border: 1px solid var(--cl-border-color); border-radius: 50%;
-    color: var(--cl-control-text-color); background: var(--cl-bg-color); font: inherit; cursor: pointer;
-    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
-}
-.arrival-header #dark-mode-toggle.scheme-toggle:hover {
-    background: var(--cl-quote-bg-color); color: var(--cl-accent-color); border-color: var(--cl-accent-color);
+    border: 0; border-radius: 6px;
+    color: var(--cl-control-text-color); background: transparent; font: inherit; cursor: pointer;
+    transition: color .16s ease, background-color .16s ease;
+    @media (hover: hover) {
+        &:hover { color: var(--cl-accent-color); background: var(--cl-item-hover-bg-color); }
+    }
 }
 .scheme-toggle:focus-visible, .reader-mode-toggle:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: 4px; }
 .scheme-toggle .scheme-icon { display: inline-flex; align-items: center; justify-content: center; }
