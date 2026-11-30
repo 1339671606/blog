@@ -11,6 +11,7 @@
 {{/* Only the home page can introduce a first visit; article deep links stay direct. */}}
 {{- $homeURL := .Site.Home.RelPermalink -}}
 {{- if or .IsHome .Params.arrival -}}
+{{ partial "head/arrival-transition.html" . }}
 <script>
 (function () {
     const key = {{ printf "proli:%s:welcome-seen:v1" $homeURL }};

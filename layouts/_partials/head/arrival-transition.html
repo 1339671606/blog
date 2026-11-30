@@ -1,0 +1,63 @@
+{{/* Both documents opt in before navigation; only the welcome CTA permits the transition. */}}
+{{ if .IsHome }}
+<link rel="expect" href="#welcome-home-note" blocking="render" media="(min-width: 1101px) and (prefers-reduced-motion: no-preference)">
+{{ end }}
+<style id="arrival-transition" media="not all">
+    @view-transition { navigation: auto; }
+
+    ::view-transition { background: var(--body-background); }
+    ::view-transition-group(root) { animation-duration: 240ms; }
+    ::view-transition-old(root) { animation: arrival-leave 240ms ease-out both; }
+    ::view-transition-new(root) { animation: arrival-enter 240ms ease-out both; }
+    @keyframes arrival-leave {
+        0% { opacity: 1; }
+        65%, 100% { opacity: 0; }
+    }
+    @keyframes arrival-enter {
+        0%, 25% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    /* The homepage places the note below the introduction at 1100px and narrower. */
+    @media (min-width: 1101px) {
+        .arrival-paper, .welcome-note-desktop { view-transition-name: proli-paper; }
+        ::view-transition-group(proli-paper) {
+            animation-duration: 320ms;
+            animation-timing-function: cubic-bezier(.25, .7, .3, 1);
+        }
+        ::view-transition-old(proli-paper), ::view-transition-new(proli-paper) {
+            height: 100%;
+            object-fit: cover;
+            object-position: top left;
+        }
+    }
+</style>
+<script>
+(() => {
+    if (!("onpageswap" in window)) return;
+    document.getElementById("arrival-transition").media = "(prefers-reduced-motion: no-preference)";
+    {{ if .IsHome }}
+    // An outgoing homepage never starts this entrance (including Back and Forward).
+    window.addEventListener("pageswap", event => event.viewTransition?.skipTransition());
+    {{ else }}
+    let entryLink = null;
+    window.addEventListener("pageshow", () => { entryLink = null; });
+    document.addEventListener("click", event => {
+        entryLink = null;
+        const link = event.target.closest?.("a.arrival-primary");
+        if (link && !event.defaultPrevented && event.button === 0 &&
+            !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            entryLink = link;
+        }
+    });
+    window.addEventListener("pageswap", event => {
+        const navigation = event.activation;
+        if (!entryLink || navigation?.navigationType === "traverse" ||
+            (navigation?.entry && navigation.entry.url !== entryLink.href)) {
+            event.viewTransition?.skipTransition();
+        }
+        entryLink = null;
+    });
+    {{ end }}
+})();
+</script>
