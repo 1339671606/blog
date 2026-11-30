@@ -1,0 +1,54 @@
+.notes-pager {
+    container-type: inline-size;
+    margin-block-start: 18px;
+    scroll-margin-block: 24px;
+    font: 1.4rem/1.4 var(--cl-font-ui);
+    font-variant-numeric: tabular-nums;
+
+    .notes-pager-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(1px, .4vw, 6px);
+    }
+    .pager-window { display: contents; }
+    .pager-window--compact { display: none; }
+    .pager-page, .pager-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 1 44px;
+        min-inline-size: min-content;
+        min-block-size: 44px;
+        border-radius: 5px;
+        color: var(--cl-control-text-color);
+        text-decoration: none;
+    }
+    a:hover { color: var(--cl-accent-color); background: var(--cl-quote-bg-color); }
+    a:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: -2px; }
+    .pager-page[aria-current] {
+        position: relative;
+        color: var(--cl-accent-color);
+        font-weight: 650;
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            width: 16px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+        }
+    }
+    .pager-arrow svg { width: 16px; height: 16px; }
+    .pager-arrow[aria-hidden] { opacity: .4; }
+    .pager-gap { color: var(--cl-control-text-color); text-align: center; width: 16px; }
+}
+
+/* Measure the available article column, including phones in landscape or a zoomed desktop. */
+@container (max-width: 380px) {
+    .notes-pager .pager-window--normal { display: none; }
+    .notes-pager .pager-window--compact { display: contents; }
+    .notes-pager .notes-pager-row { gap: 1px; }
+}

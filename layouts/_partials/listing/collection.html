@@ -1,6 +1,9 @@
 {{- $isTaxonomy := eq .Kind "taxonomy" -}}
 {{- $isTerm := eq .Kind "term" -}}
 {{- $numbered := and $isTerm (eq .Data.Plural "categories") -}}
+{{- $articles := .Site.GetPage "/posts" -}}
+{{- $isSeries := and (eq .Kind "section") (eq .Section "posts") (ne . $articles) -}}
+{{- $browse := or (eq .Section "posts") (and $isTerm (in (slice "tags" "categories") .Data.Plural)) -}}
 {{- $unit := "篇笔记" -}}
 {{- $overline := "FIELD NOTES / NOTES" -}}
 {{- if $isTaxonomy -}}
@@ -10,11 +13,15 @@
 {{- $pages := partial "helper/pages.html" . -}}
 <div class="collection-page">
     <header class="collection-intro">
-        {{ if or $isTerm (and (eq .Kind "section") (eq .Parent.Kind "section")) }}<a class="collection-breadcrumb" href="{{ .Parent.RelPermalink }}">{{ .Parent.Title }} <span aria-hidden="true">/</span></a>{{ else }}<p class="collection-overline">{{ $overline }}</p>{{ end }}
-        <div class="collection-headline"><h1>{{ .Title }}</h1><span class="collection-total">{{ len $pages }} {{ $unit }}</span></div>
+        {{ if or $isSeries (and $isTerm (not $numbered)) }}<a class="collection-breadcrumb" href="{{ $articles.RelPermalink }}">文章 <span aria-hidden="true">/</span></a>{{ else }}<p class="collection-overline">{{ $overline }}</p>{{ end }}
+        <div class="collection-headline"><h1>{{ if $numbered }}{{ $articles.Title }}{{ else if $isSeries }}{{ .Title }} 学习系列{{ else if and $isTerm (eq .Data.Plural "tags") }}标签 · {{ .Title }}{{ else }}{{ .Title }}{{ end }}</h1><div class="collection-summary"><span class="collection-total">{{ len $pages }} {{ $unit }}</span>{{ if $browse }}<a class="mobile-tag-link" href="#tags">标签 ↓</a>{{ end }}</div></div>
         {{ with .Params.description }}<p class="collection-description">{{ . }}</p>{{ end }}
     </header>
-    {{- if eq .Kind "section" -}}
+    {{- if $browse -}}
+        <div class="browse-controls">
+            {{ partial "listing/category-filters" . }}
+        </div>
+    {{- else if eq .Kind "section" -}}
         {{ with .Sections }}
         <nav class="collection-subsections" aria-label="按目录浏览">
             {{ range .ByWeight }}<a href="{{ .RelPermalink }}">{{ .Title }} <span class="collection-count">{{ len .RegularPagesRecursive }} 篇</span> <span aria-hidden="true">→</span></a>{{ end }}
@@ -56,9 +63,8 @@
             {{ end }}
         </section>
         {{ end }}
-        {{ partial "pagination.html" . }}
+        {{ partial "listing/pagination" $paginator }}
     {{- else -}}
         <div class="collection-empty"><h2>笔记正在整理中</h2><p>{{ if $isTaxonomy }}文章发布后，会在这里汇总对应的{{ .Title }}。{{ else }}这个方向暂时还没有笔记，可以先浏览其他内容。{{ end }}</p><a href="{{ "posts/" | relURL }}">浏览全部文章 →</a></div>
     {{- end -}}
 </div>
-{{ partial "footer/footer" . }}

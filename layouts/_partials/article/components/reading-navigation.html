@@ -9,7 +9,7 @@
 {{- if and (ge $position 0) (gt (len $series) 1) -}}
 <nav class="article-series" aria-label="本系列阅读导航">
     <div class="article-series-heading">
-        <a href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.Title }} · 学习笔记</a>
+        <a href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.Title }} 学习系列</a>
         <span>第 {{ add $position 1 }} / {{ len $series }} 篇</span>
     </div>
     <div class="article-series-links">

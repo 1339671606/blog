@@ -6,6 +6,9 @@
     {{- $pages = .RegularPagesRecursive -}}
 {{- else if eq .Kind "term" -}}
     {{- $pages = where .Pages "Kind" "page" -}}
+    {{- if in (slice "categories" "tags") .Data.Plural -}}
+        {{- $pages = intersect $pages (.Site.GetPage "/posts").RegularPagesRecursive -}}
+    {{- end -}}
 {{- else if eq .Kind "taxonomy" -}}
     {{- $subsections := .Sections -}}
     {{- $pages = .Pages | complement $subsections -}}

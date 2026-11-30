@@ -1,0 +1,33 @@
+{{- $articles := .Site.GetPage "/posts" -}}
+{{- $notes := $articles.RegularPagesRecursive -}}
+{{- $pinned := $articles.Params.pinnedCategories | default (slice) -}}
+{{- $terms := slice -}}
+{{- range .Site.Taxonomies.categories.Alphabetical -}}
+    {{- $term := .Page -}}
+    {{- $count := len (intersect $term.RegularPages $notes) -}}
+    {{- if or $count (eq $term $) -}}
+        {{- $priority := len $pinned -}}
+        {{- range $i, $name := $pinned -}}
+            {{- if eq (lower $name) (lower $term.LinkTitle) -}}{{- $priority = $i -}}{{- end -}}
+        {{- end -}}
+        {{- $key := printf "%06d-%s" $priority (lower $term.LinkTitle) -}}
+        {{- $terms = $terms | append (dict "page" $term "count" $count "order" $key) -}}
+    {{- end -}}
+{{- end -}}
+{{- $terms = sort $terms "order" -}}
+<nav class="category-filters" aria-label="按分类筛选文章">
+    <div class="category-filter-row">
+        <a class="filter-chip" href="{{ $articles.RelPermalink }}"{{ if eq . $articles }} aria-current="page"{{ end }}><span class="filter-name">全部</span><span class="filter-count">{{ len $notes }}</span></a>
+        {{ range $terms -}}
+        <a class="filter-chip" href="{{ .page.RelPermalink }}" title="{{ .page.LinkTitle }}"{{ if eq .page $ }} aria-current="page"{{ end }}><span class="filter-name">{{ .page.LinkTitle }}</span><span class="filter-count">{{ .count }}</span></a>
+        {{ end -}}
+        <button type="button" class="category-more" aria-expanded="false" aria-controls="category-picker" hidden>更多分类<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></button>
+    </div>
+    <div class="category-picker" id="category-picker" hidden>
+        {{ range $terms -}}
+        <a class="category-option" href="{{ .page.RelPermalink }}"{{ if eq .page $ }} aria-current="page"{{ end }}><span>{{ .page.LinkTitle }}</span><small>{{ .count }} 篇</small></a>
+        {{ end -}}
+    </div>
+</nav>
+{{- $script := resources.Get "ts/category-filters.ts" | js.Build (dict "minify" hugo.IsProduction) | fingerprint -}}
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>

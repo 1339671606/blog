@@ -1,0 +1,19 @@
+{{- $articles := .Site.GetPage "/posts" -}}
+{{- $notes := $articles.RegularPagesRecursive -}}
+<div class="article-browser">
+    <div class="browse-main">{{ partial "listing/collection" . }}</div>
+    <aside class="browse-tags taxonomy-tags" id="tags" aria-labelledby="browse-tags-title">
+        <div class="taxonomy-tags-heading"><span aria-hidden="true">{{ partial "helper/icon" "tag" }}</span><h2 id="browse-tags-title">标签</h2></div>
+        <div class="taxonomy-tag-list">
+            {{- $hasTags := false -}}
+            {{- range .Site.Taxonomies.tags.Alphabetical -}}
+                {{- $count := len (intersect .Page.RegularPages $notes) -}}
+                {{- if $count -}}
+                    {{- $hasTags = true -}}
+                    <a href="{{ .Page.RelPermalink }}"{{ if eq .Page $ }} aria-current="page"{{ end }}><span>{{ .Page.LinkTitle }}</span><span class="taxonomy-tag-count" aria-label="{{ $count }} 篇笔记">{{ $count }}</span></a>
+                {{- end -}}
+            {{- end -}}
+            {{- if not $hasTags }}<p>暂时还没有标签。</p>{{ end }}
+        </div>
+    </aside>
+</div>

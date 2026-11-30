@@ -15,7 +15,7 @@
             <dl>{{ range .Site.Home.Params.approach }}<div><dt>{{ .title }}</dt><dd>{{ .text }}</dd></div>{{ end }}</dl>
         </aside>
     </div>
-    <nav class="about-links" aria-label="继续浏览"><a href="{{ "posts/" | relURL }}">阅读笔记 <span aria-hidden="true">↗</span></a><a href="{{ "categories/" | relURL }}">按分类探索 <span aria-hidden="true">→</span></a>{{ range .Site.Menus.social }}{{ if eq .Identifier "github" }}<a href="{{ .URL }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</nav>
+    <nav class="about-links" aria-label="继续浏览"><a href="{{ "posts/" | relURL }}">阅读笔记 <span aria-hidden="true">↗</span></a>{{ range .Site.Menus.social }}{{ if eq .Identifier "github" }}<a href="{{ .URL }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</nav>
 </div>
 {{ partial "footer/footer" . }}
 {{ end }}

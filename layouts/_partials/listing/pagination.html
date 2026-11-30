@@ -1,0 +1,45 @@
+{{- $pager := . -}}
+{{- $total := $pager.TotalPages -}}
+{{- if gt $total 1 -}}
+{{- $page := $pager.PageNumber -}}
+{{- $windows := slice "all" -}}
+{{- if gt $total 7 }}{{ $windows = slice "normal" "compact" }}{{ end -}}
+<nav id="article-pagination" class="notes-pager" aria-label="文章列表分页">
+    <div class="notes-pager-row">
+        {{ with $pager.Prev }}
+        <a class="pager-arrow" rel="prev" href="{{ .URL }}" aria-label="上一页">{{ partial "helper/icon" "chevron-left" }}</a>
+        {{ else }}
+        <span class="pager-arrow" aria-hidden="true">{{ partial "helper/icon" "chevron-left" }}</span>
+        {{ end }}
+        {{ range $windows }}
+            {{- $numbers := slice -}}
+            {{- if eq . "all" -}}
+                {{- $numbers = seq $total -}}
+            {{- else if eq . "normal" -}}
+                {{- $start := int (math.Min (sub $total 2) (math.Max 1 (sub $page 1))) -}}
+                {{- $numbers = uniq (slice 1 $start (add $start 1) (add $start 2) $total) -}}
+            {{- else -}}
+                {{- $middle := int (math.Min (sub $total 1) (math.Max 2 $page)) -}}
+                {{- $numbers = slice 1 $middle $total -}}
+            {{- end -}}
+            <span class="pager-window pager-window--{{ . }}">
+                {{- $previous := 0 -}}
+                {{- range $numbers -}}
+                    {{- if gt (sub . $previous) 1 }}<span class="pager-gap" aria-hidden="true">…</span>{{ end -}}
+                    {{- if eq . $page -}}
+                        <span class="pager-page" aria-current="page" aria-label="第 {{ . }} 页">{{ . }}</span>
+                    {{- else -}}
+                        <a class="pager-page" href="{{ (index $pager.Pagers (sub . 1)).URL }}" aria-label="第 {{ . }} 页">{{ . }}</a>
+                    {{- end -}}
+                    {{- $previous = . -}}
+                {{- end -}}
+            </span>
+        {{ end }}
+        {{ with $pager.Next }}
+        <a class="pager-arrow" rel="next" href="{{ .URL }}" aria-label="下一页">{{ partial "helper/icon" "chevron-right" }}</a>
+        {{ else }}
+        <span class="pager-arrow" aria-hidden="true">{{ partial "helper/icon" "chevron-right" }}</span>
+        {{ end }}
+    </div>
+</nav>
+{{- end -}}

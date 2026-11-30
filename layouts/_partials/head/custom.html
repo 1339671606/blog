@@ -2,12 +2,6 @@
 {{- $scrollbars := resources.Get "css/scrollbars.css" | minify | resources.Fingerprint "sha256" -}}
 <link rel="stylesheet" href="{{ $scrollbars.RelPermalink }}">
 
-{{/* Keep old tag-index links useful while retaining individual tag result pages. */}}
-{{ if and (eq .Kind "taxonomy") (eq .Data.Plural "tags") }}
-<meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={{ "categories/" | relURL }}#tags">
-{{ end }}
-
 {{/* Only the home page can introduce a first visit; article deep links stay direct. */}}
 {{- $homeURL := .Site.Home.RelPermalink -}}
 {{- if or .IsHome .Params.arrival -}}

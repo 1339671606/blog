@@ -8,7 +8,8 @@
 {{- $showLink := ne .Params.showLink false -}}
 {{- $taxonomyURL := "" -}}
 {{- with $taxonomyPage -}}{{- $taxonomyURL = .RelPermalink -}}{{- end -}}
-{{- if eq $taxonomyName "tags" -}}{{- $taxonomyURL = printf "%s#tags" ("categories/" | relURL) -}}{{- end -}}
+{{- if eq $taxonomyName "tags" -}}{{- $taxonomyURL = printf "%s#tags" ("posts/" | relURL) -}}
+{{- else if eq $taxonomyName "categories" -}}{{- $taxonomyURL = "posts/" | relURL -}}{{- end -}}
 {{- with $taxonomyPage -}}
     {{- $terms := .Pages.ByTitle -}}
     {{- with $terms -}}

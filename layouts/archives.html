@@ -20,7 +20,7 @@
     <section class="archive-category-section" aria-labelledby="archive-category-title">
         <div class="archive-section-label">
             <h2 id="archive-category-title">技术分类</h2>
-            <a href="{{ .RelPermalink }}">全部分类 <span aria-hidden="true">→</span></a>
+            <a href="{{ "posts/" | relURL }}">全部文章 <span aria-hidden="true">→</span></a>
         </div>
         <nav class="archive-category-list" aria-label="按分类浏览">
             {{- range .Pages.ByTitle -}}

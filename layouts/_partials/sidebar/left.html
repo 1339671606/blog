@@ -58,10 +58,11 @@
 
     <ol class="menu" id="main-menu">
         {{ $currentPage := . }}
+        {{ $inArticles := in (slice "posts" "categories" "tags") .Section }}
         {{ range .Site.Menus.main }}
-        {{ $active := or (eq $currentPage.RelPermalink .URL) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
+        {{ $active := or (and $inArticles (eq .Identifier "posts")) (eq $currentPage.RelPermalink .URL) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
         <li {{ if $active }} class='current'{{ end }}>
-            <a href='{{ .URL }}' {{ if .Params.newTab }}target="_blank"{{ end }}>
+            <a href='{{ .URL }}'{{ if $active }} aria-current="{{ if eq $currentPage.RelPermalink .URL }}page{{ else }}location{{ end }}"{{ end }} {{ if .Params.newTab }}target="_blank"{{ end }}>
                 {{ with .Params.Icon }}
                     {{ partial "helper/icon" . }}
                 {{ end }}
