@@ -4,7 +4,9 @@
         <div class="widget--toc">
             <h2 class="widget-title section-title toc-widget-title" id="toc-widget-title">{{ T "article.tableOfContents" }}</h2>
             <nav class="toc-nav" id="TableOfContents" aria-labelledby="toc-widget-title">
-                {{ partial "article/components/toc" .Context | safeHTML }}
+                {{/* Keep each formatted title in one grid cell beside its chapter number. */}}
+                {{- $toc := partial "article/components/toc" .Context -}}
+                {{- replaceRE `(?s)(<a href="#[^"]*">)(.*?)</a>` `${1}<span>${2}</span></a>` $toc | safeHTML -}}
             </nav>
         </div>
     </section>
