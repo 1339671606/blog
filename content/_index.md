@@ -24,6 +24,7 @@ approach:
     text: "写清结果判断与回退思路"
 topicIcons:
   linux: topic-server
+  集群架构: topic-cluster
   数据库: topic-database
   elastic stack: topic-layers
   shell: topic-terminal
