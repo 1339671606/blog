@@ -4,7 +4,13 @@
 {{- $pages := partial "helper/pages.html" .Site.Home -}}
 {{- $groups := $pages.GroupByDate "2006" -}}
 {{- $datedGroups := where $groups "Key" "ne" "0001" -}}
-{{- $sections := .Site.Params.mainSections | default (slice "posts") -}}
+{{- $categories := slice -}}
+{{- with .Site.GetPage "/categories" -}}
+    {{- range .Pages.ByTitle -}}
+        {{- $count := len (intersect .RegularPages $pages) -}}
+        {{- if $count -}}{{- $categories = $categories | append (dict "page" . "count" $count) -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
 <div class="archive-page">
     <header class="archive-intro">
         <p class="archive-overline">FIELD NOTES / ARCHIVE</p>
@@ -15,23 +21,20 @@
         <p class="archive-description">按技术方向查找，沿时间回看。</p>
     </header>
 
-    {{- with .Site.GetPage "/categories" -}}
-    {{- if .Pages -}}
+    {{- with $categories -}}
     <section class="archive-category-section" aria-labelledby="archive-category-title">
         <div class="archive-section-label">
             <h2 id="archive-category-title">技术分类</h2>
             <a href="{{ "posts/" | relURL }}">全部文章 <span aria-hidden="true">→</span></a>
         </div>
         <nav class="archive-category-list" aria-label="按分类浏览">
-            {{- range .Pages.ByTitle -}}
-            {{- $count := len (where (where .RegularPages "Kind" "page") "Type" "in" $sections) -}}
-            <a class="archive-category" href="{{ .RelPermalink }}">
-                <span>{{ .LinkTitle }}</span><span class="archive-category-count" aria-label="{{ $count }} 篇笔记">{{ $count }}</span>
+            {{- range . -}}
+            <a class="archive-category" href="{{ .page.RelPermalink }}">
+                <span>{{ .page.LinkTitle }}</span><span class="archive-category-count" aria-label="{{ .count }} 篇笔记">{{ .count }}</span>
             </a>
             {{- end -}}
         </nav>
     </section>
-    {{- end -}}
     {{- end -}}
 
     {{- if gt (len $groups) 1 -}}

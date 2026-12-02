@@ -66,7 +66,9 @@
 .category-option span { min-width: 0; overflow-wrap: anywhere; }
 .category-option small { flex: none; color: var(--cl-control-text-color); font-variant-numeric: tabular-nums; }
 .category-option:hover { color: var(--cl-accent-color); border-color: currentColor; }
-.mobile-tag-link { display: none; }
+.mobile-tag-picker { display: none; }
+.tag-clear { margin-inline-start: auto; color: var(--cl-accent-color); font: 1.2rem/1.5 var(--cl-font-ui); }
+.collection-note-main .collection-note-description { margin: 5px 0 7px; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
     .category-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
     .category-option { padding: 9px; }
@@ -114,7 +116,18 @@
 .template-about .site-footer { max-width: 1040px; }
 @media (max-width: 1100px) {
     .article-browser { grid-template-columns: minmax(0, 1fr); }
-    .mobile-tag-link { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 4px; color: var(--cl-control-text-color); font-size: 1.25rem; }
+    .article-browser .browse-tags { display: none; }
+    .collection-summary { margin-inline-start: auto; max-width: 100%; }
+    .mobile-tag-picker { display: block; position: relative; font: 1.3rem/1.5 var(--cl-font-ui); }
+    .mobile-tag-picker summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 7px; color: var(--cl-control-text-color); cursor: pointer; list-style: none; }
+    .mobile-tag-picker summary::-webkit-details-marker { display: none; }
+    .mobile-tag-picker summary svg { display: block; width: 16px; height: 16px; }
+    .mobile-tag-picker summary:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: 2px; border-radius: 5px; }
+    .mobile-tag-picker[open] summary, .mobile-tag-name { color: var(--cl-accent-color); }
+    .mobile-tag-name { overflow: hidden; max-width: 18vw; white-space: nowrap; text-overflow: ellipsis; }
+    .mobile-tag-panel { position: absolute; z-index: 4; inset-inline-end: 0; top: 100%; width: 29rem; max-width: calc(100vw - 5rem); max-height: 50vh; overflow: auto; padding: 14px; border: 1px solid var(--cl-border-color); border-radius: 10px; background: var(--cl-bg-color); box-shadow: 0 4px 16px rgba(50, 40, 30, .09); }
+    .mobile-tag-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--cl-heading-color); }
+    .mobile-tag-heading .tag-clear, .mobile-tag-panel .taxonomy-tag-list a { display: inline-flex; align-items: center; min-height: 44px; }
     .taxonomy-tags { position: static; }
     .about-grid { gap: 28px; }
 }

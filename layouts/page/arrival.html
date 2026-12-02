@@ -20,8 +20,17 @@
         <aside class="arrival-notebook" aria-label="从一篇笔记开始">
             <div class="arrival-paper">
                 <div class="arrival-paper-heading"><span>随手翻开一页</span><span aria-hidden="true">01</span></div>
+                {{ range first 1 ($posts.ByDate.Reverse) }}
+                <a class="arrival-note" href="{{ .RelPermalink }}">
+                    <span class="arrival-note-label">从这篇开始</span>
+                    <h2>{{ .Title }}</h2>
+                    {{ with (.Description | default .Summary | plainify | htmlUnescape | strings.TrimSpace) }}<p class="arrival-note-summary">{{ . | truncate 70 }}</p>{{ end }}
+                    <span class="arrival-note-meta">约 {{ .ReadingTime }} 分钟阅读 <span aria-hidden="true">↗</span></span>
+                </a>
+                {{ else }}
+                <a class="arrival-note" href="{{ "posts/" | relURL }}">浏览笔记 →</a>
+                {{ end }}
                 <p class="arrival-paper-quote">理解一点，<br>动手一点，<br><em>再记下一点。</em></p>
-                {{ range first 1 ($posts.ByDate.Reverse) }}<a class="arrival-note" href="{{ .RelPermalink }}"><span class="arrival-note-label">从这篇开始</span><h2>{{ .Title }}</h2><span class="arrival-note-meta">约 {{ .ReadingTime }} 分钟阅读 <span aria-hidden="true">↗</span></span></a>{{ else }}<a class="arrival-note" href="{{ "posts/" | relURL }}">浏览笔记 →</a>{{ end }}
             </div>
         </aside>
     </div>

@@ -1,0 +1,12 @@
+{{- $notes := (.Site.GetPage "/posts").RegularPagesRecursive -}}
+<div class="taxonomy-tag-list">
+    {{- $hasTags := false -}}
+    {{- range .Site.Taxonomies.tags.Alphabetical -}}
+        {{- $count := len (intersect .Page.RegularPages $notes) -}}
+        {{- if $count -}}
+            {{- $hasTags = true -}}
+            <a href="{{ .Page.RelPermalink }}"{{ if eq .Page $ }} aria-current="page"{{ end }}><span>{{ .Page.LinkTitle }}</span><span class="taxonomy-tag-count" aria-label="{{ $count }} 篇笔记">{{ $count }}</span></a>
+        {{- end -}}
+    {{- end -}}
+    {{- if not $hasTags }}<p>暂时还没有标签。</p>{{ end }}
+</div>

@@ -2,8 +2,8 @@
 {{- $notes := $articles.RegularPagesRecursive -}}
 {{- $pinned := $articles.Params.pinnedCategories | default (slice) -}}
 {{- $terms := slice -}}
-{{- range .Site.Taxonomies.categories.Alphabetical -}}
-    {{- $term := .Page -}}
+{{- range (.Site.GetPage "/categories").Pages -}}
+    {{- $term := . -}}
     {{- $count := len (intersect $term.RegularPages $notes) -}}
     {{- if or $count (eq $term $) -}}
         {{- $priority := len $pinned -}}

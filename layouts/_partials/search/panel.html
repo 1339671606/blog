@@ -6,7 +6,7 @@
         <button type="button" class="blog-search-clear" data-search-clear title="清空关键词" aria-label="清空关键词" hidden>×</button>
         <button type="submit" class="blog-search-submit" title="搜索" aria-label="搜索">{{ partial "helper/icon" "search" }}</button>
     </form>
-    <p class="blog-search-help" id="blog-search-help">可用空格分开多个关键词（同时匹配所有词），按 / 或 Ctrl+K 可快速搜索。</p>
+    <p class="blog-search-help" id="blog-search-help">用空格分开多个关键词，可同时匹配所有词。<span class="blog-search-shortcuts">按 / 或 Ctrl+K 可快速搜索。</span><span class="blog-search-example">试试 <button type="button" data-search-example value="grep">grep</button></span></p>
     <p class="blog-search-status" role="status" aria-live="polite" data-search-status>输入关键词开始搜索。</p>
     <div class="blog-search-results" data-search-results></div>
     <section class="blog-search-empty" data-search-empty hidden>

@@ -2,7 +2,35 @@ import { setupCodeLineNumbers } from "./code-lines";
 import { setupReadingNavigation } from "./reading-navigation";
 import { setupSearchTarget } from "./search-target";
 import { setupReadingResume } from "./reading-resume";
+import { setupScrollableTables } from "./table-scroll";
 import { setupOutputFolds } from "./output-fold";
+
+function setupMobileMenu() {
+    const toggle = document.getElementById("mobile-nav-toggle");
+    const menu = document.getElementById("main-menu");
+    if (!toggle || !menu) return;
+
+    const mobile = matchMedia("(max-width: 767px)");
+    const setOpen = (open: boolean) => {
+        menu.classList.toggle("show", open);
+        toggle.classList.toggle("is-active", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+    };
+
+    toggle.addEventListener("click", () => setOpen(!menu.classList.contains("show")));
+    menu.addEventListener("click", (event) => {
+        if (mobile.matches && event.target instanceof Element && event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && mobile.matches && menu.classList.contains("show")) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+    mobile.addEventListener("change", () => setOpen(false));
+    window.addEventListener("pageshow", () => setOpen(false));
+}
 
 function setupVisibleAccents() {
     const accents = document.querySelectorAll<HTMLElement>(".welcome-circuit, .arrival-seal");
@@ -35,19 +63,26 @@ function setupReadingTools() {
     if (!tools) return;
     const hasRelatedNotes = document.documentElement.classList.contains("reading-navigation-ready")
         && !!tools.querySelector('[data-reading-open="notes"]');
+    const headingToggle = document.querySelector<HTMLButtonElement>("[data-reader-toggle]");
+    const floatingToggle = tools.querySelector<HTMLButtonElement>("[data-reader-floating]");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const behavior = (): ScrollBehavior => reduced.matches ? "auto" : "smooth";
     let queued = false;
     const update = () => {
         const nearTop = window.scrollY < Math.min(600, window.innerHeight * 0.75);
         tools.classList.toggle("at-article-start", nearTop);
-        tools.hidden = nearTop && !hasRelatedNotes;
+        const showFloating = !!headingToggle && headingToggle.getBoundingClientRect().bottom <= 0;
+        if (floatingToggle) floatingToggle.hidden = !showFloating;
+        tools.hidden = nearTop && !hasRelatedNotes && !showFloating;
         queued = false;
     };
     window.addEventListener("scroll", () => {
         if (!queued) { queued = true; window.requestAnimationFrame(update); }
     }, { passive: true });
     window.addEventListener("resize", update);
+    if (headingToggle && "IntersectionObserver" in window) {
+        new IntersectionObserver(update).observe(headingToggle);
+    }
     tools.querySelector<HTMLButtonElement>("[data-reading-top]")?.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: behavior() });
         const title = document.querySelector<HTMLElement>(".article-header .article-title");
@@ -59,12 +94,16 @@ function setupReaderMode() {
     const toggle = document.querySelector<HTMLButtonElement>("[data-reader-toggle]");
     if (!toggle) return;
     const root = document.documentElement;
+    const floating = document.querySelector<HTMLButtonElement>("[data-reader-floating]");
+    const controls = floating ? [toggle, floating] : [toggle];
     const focused = () => root.dataset.readerMode === "focus";
     const sync = () => {
         const active = focused();
-        toggle.setAttribute("aria-pressed", String(active));
-        toggle.setAttribute("aria-label", active ? "退出沉浸阅读" : "开启沉浸阅读");
-        toggle.title = active ? "退出沉浸阅读（Esc）" : "开启沉浸阅读";
+        for (const button of controls) {
+            button.setAttribute("aria-pressed", String(active));
+            button.setAttribute("aria-label", active ? "退出沉浸阅读" : "开启沉浸阅读");
+            button.title = active ? "退出沉浸阅读（Esc）" : "开启沉浸阅读";
+        }
     };
     const setMode = (active: boolean) => {
         const anchor = [...document.querySelectorAll<HTMLElement>(".article-content > *")]
@@ -78,16 +117,13 @@ function setupReaderMode() {
             window.scrollBy({top:anchor.getBoundingClientRect().top - oldTop, behavior:"auto"});
         }
     };
-    toggle.addEventListener("click", () => setMode(!focused()));
-    document.querySelectorAll<HTMLButtonElement>("[data-reader-exit]").forEach(button => {
-        button.addEventListener("click", () => setMode(false));
-    });
+    controls.forEach(button => button.addEventListener("click", () => setMode(!focused())));
     document.addEventListener("keydown", event => {
         if (event.key !== "Escape" || !focused() || document.querySelector(".pswp--open, .reading-drawer[open]")) return;
         const target = event.target as HTMLElement | null;
         if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
         setMode(false);
-        toggle.focus({preventScroll:true});
+        (floating && !floating.hidden ? floating : toggle).focus({ preventScroll: true });
     });
     window.addEventListener("storage", event => {
         if (event.key === toggle.dataset.readerKey) {
@@ -142,20 +178,22 @@ function setupSearchShortcut() {
             searchInput.select();
             return;
         }
-        const searchUrl =
-            document.querySelector<HTMLElement>(".reading-tools")?.dataset.searchUrl
-            || document.querySelector<HTMLAnchorElement>("#main-menu a[href*='/search']")?.href;
-        if (searchUrl) {
+        const searchPage = document.querySelector<HTMLLinkElement>('link[rel="search"]');
+        if (searchPage) {
             event.preventDefault();
-            window.location.href = searchUrl;
+            const destination = new URL(searchPage.href);
+            destination.hash = "blog-search-query";
+            window.location.assign(destination.href);
         }
     });
 }
 
 function setupProjectUI() {
+    setupMobileMenu();
     setupVisibleAccents();
     setupReadingNavigation();
     setupReadingTools();
+    setupScrollableTables();
     setupReaderMode();
     setupSchemeButton();
     setupReadingResume();

@@ -10,11 +10,19 @@
     {{- $unit = "个分类" -}}{{- $overline = "FIELD NOTES / CATEGORIES" -}}
     {{- if eq .Data.Plural "tags" -}}{{- $unit = "个标签" -}}{{- $overline = "FIELD NOTES / TAGS" -}}{{- end -}}
 {{- end -}}
+{{- $isTag := and $isTerm (eq .Data.Plural "tags") -}}
 {{- $pages := partial "helper/pages.html" . -}}
 <div class="collection-page">
     <header class="collection-intro">
         {{ if or $isSeries (and $isTerm (not $numbered)) }}<a class="collection-breadcrumb" href="{{ $articles.RelPermalink }}">文章 <span aria-hidden="true">/</span></a>{{ else }}<p class="collection-overline">{{ $overline }}</p>{{ end }}
-        <div class="collection-headline"><h1>{{ if $numbered }}{{ $articles.Title }}{{ else if $isSeries }}{{ .Title }} 学习系列{{ else if and $isTerm (eq .Data.Plural "tags") }}标签 · {{ .Title }}{{ else }}{{ .Title }}{{ end }}</h1><div class="collection-summary"><span class="collection-total">{{ len $pages }} {{ $unit }}</span>{{ if $browse }}<a class="mobile-tag-link" href="#tags">标签 ↓</a>{{ end }}</div></div>
+        <div class="collection-headline"><h1>{{ if and $numbered (not $pages) }}{{ .Title }}{{ else if $numbered }}{{ $articles.Title }}{{ else if $isSeries }}{{ .Title }} 学习系列{{ else if and $isTerm (eq .Data.Plural "tags") }}标签 · {{ .Title }}{{ else }}{{ .Title }}{{ end }}</h1><div class="collection-summary"><span class="collection-total">{{ len $pages }} {{ $unit }}</span>{{ if and $browse .Site.Taxonomies.tags }}
+            <details class="mobile-tag-picker">
+                <summary aria-label="筛选标签{{ if $isTag }}，当前为 {{ .LinkTitle }}{{ end }}"><span aria-hidden="true">{{ partial "helper/icon" "tag" }}</span>{{ if $isTag }}<span class="mobile-tag-name">{{ .LinkTitle }}</span>{{ else }}标签{{ end }}</summary>
+                <div class="mobile-tag-panel">
+                    <div class="mobile-tag-heading"><strong>按标签筛选</strong>{{ if $isTag }}<a class="tag-clear" href="{{ $articles.RelPermalink }}">清除标签</a>{{ end }}</div>
+                    {{ partial "listing/tag-links" . }}
+                </div>
+            </details>{{ end }}</div></div>
         {{ with .Params.description }}<p class="collection-description">{{ . }}</p>{{ end }}
     </header>
     {{- if $browse -}}
@@ -50,12 +58,12 @@
                     {{ if $numbered }}<span class="collection-note-number">{{ printf "%02d" (add $offset (add $index 1)) }}</span>{{ end }}
                     <div class="collection-note-main">
                         <h2>{{ .Title }}</h2>
+                        {{ with (or .Params.summary .Params.description) }}<p class="collection-note-description">{{ . | plainify }}</p>{{ end }}
                         <div class="collection-note-meta">
-                            {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Params.dateLabel | default "发布日期" }}：{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+                            {{ if $browse }}<span>约 {{ .ReadingTime }} 分钟阅读</span>{{ else if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Params.dateLabel | default "发布日期" }}：{{ .Date.Format "2006-01-02" }}</time>{{ end }}
                             {{ range first 1 (.GetTerms "categories") }}<span class="collection-category">{{ .LinkTitle }}</span>{{ end }}
                             {{ if .Draft }}<span class="collection-draft">草稿</span>{{ end }}
                         </div>
-                        {{ with .Params.description }}<p class="collection-note-description">{{ . }}</p>{{ end }}
                     </div>
                     <span class="collection-note-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -65,6 +73,6 @@
         {{ end }}
         {{ partial "listing/pagination" $paginator }}
     {{- else -}}
-        <div class="collection-empty"><h2>笔记正在整理中</h2><p>{{ if $isTaxonomy }}文章发布后，会在这里汇总对应的{{ .Title }}。{{ else }}这个方向暂时还没有笔记，可以先浏览其他内容。{{ end }}</p><a href="{{ "posts/" | relURL }}">浏览全部文章 →</a></div>
+        <div class="collection-empty"><h2>{{ if $numbered }}{{ .LinkTitle }} 分类下暂无公开笔记{{ else }}笔记正在整理中{{ end }}</h2><p>{{ if $numbered }}可以返回文章列表，浏览其他分类的笔记。{{ else if $isTaxonomy }}文章发布后，会在这里汇总对应的{{ .Title }}。{{ else }}这个方向暂时还没有笔记，可以先浏览其他内容。{{ end }}</p><a href="{{ "posts/" | relURL }}">浏览全部文章 →</a></div>
     {{- end -}}
 </div>

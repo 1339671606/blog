@@ -27,10 +27,6 @@
         <aside class="welcome-note welcome-note-desktop" id="welcome-home-note" aria-label="笔记写作方式">
             {{ partial "welcome/note" . }}
         </aside>
-        <details class="welcome-note-mobile">
-            <summary>笔记如何整理</summary>
-            <div class="welcome-note">{{ partial "welcome/note" . }}</div>
-        </details>
     </section>
 
     {{- $sections := .Site.Params.mainSections | default (slice "posts") -}}
@@ -105,6 +101,10 @@
         </div>
     </section>
 
+    <details class="welcome-note-mobile">
+        <summary>笔记如何整理</summary>
+        <div class="welcome-note">{{ partial "welcome/note" . }}</div>
+    </details>
 </div>
 {{ partial "footer/footer" . }}
 {{ end }}

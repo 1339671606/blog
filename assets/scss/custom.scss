@@ -737,20 +737,74 @@ body {
     }
 }
 
+#mobile-nav-toggle { display: none; }
+
 @media (max-width: 767px) {
     .left-sidebar {
-        --sidebar-avatar-size: 48px;
+        --sidebar-avatar-size: clamp(36px, 10vw, 44px);
+        --sidebar-element-separation: 0px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 44px;
+        align-items: center;
+        column-gap: 2px;
 
         header {
             flex-direction: row;
             align-items: center;
-            gap: 12px;
-            padding-inline-end: 42px;
+            min-width: 0;
+            gap: 8px;
         }
+        .site-meta { gap: 2px; }
+        .site-name { font-size: 1.45rem; }
+        .site-description { font-size: 1.05rem; line-height: 1.4; }
+        .menu-social { grid-column: 2; gap: 0; margin: 0; padding: 0; }
 
-        .site-meta { gap: 3px; }
-        .site-name { font-size: 1.6rem; }
-        .site-description { font-size: 1.1rem; line-height: 1.5; }
+        #mobile-nav-toggle {
+            display: inline-grid;
+            grid-column: 3;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 6px;
+            &:focus-visible { outline: 2px solid var(--cl-accent-color); }
+        }
+        .hamburger-box { width: 20px; height: 18px; }
+        .hamburger-inner, .hamburger-inner::before, .hamburger-inner::after {
+            width: 20px;
+            height: 1.5px;
+            background: var(--cl-control-text-color);
+        }
+        .hamburger:not(.is-active) .hamburger-inner::before { top: -6px; }
+        .hamburger:not(.is-active) .hamburger-inner::after { bottom: -6px; }
+        #main-menu {
+            grid-column: 1 / -1;
+            gap: 0;
+            padding: 6px;
+            margin: 8px 0 0;
+            background: var(--cl-bg-color);
+            border: 1px solid var(--cl-border-color);
+            border-radius: 12px;
+            box-shadow: none;
+        }
+        #main-menu > li > a {
+            display: flex;
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 12px;
+            gap: 12px;
+            border-radius: 7px;
+            &:focus-visible { outline: 2px solid var(--cl-accent-color); outline-offset: -2px; }
+        }
+        #main-menu > li.current > a { color: var(--cl-accent-color); background: var(--cl-quote-bg-color); }
+    }
+}
+
+@media (max-width: 359px) {
+    .left-sidebar header {
+        .site-meta { gap: 2px; }
+        .site-name { font-size: 1.4rem; }
+        .site-description { font-size: 1.1rem; }
     }
 }
 

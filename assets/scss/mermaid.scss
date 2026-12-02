@@ -461,3 +461,36 @@
 @media (prefers-reduced-motion: reduce) {
     .mermaid-toolbar button { transition: none; }
 }
+
+.article-content .mermaid-wrapper {
+    > .mermaid[hidden], .mermaid-status button[hidden] { display: none; }
+    &:not([data-diagram-state="ready"]) > .mermaid-toolbar { display: none; }
+    &[data-diagram-state="waiting"], &[data-diagram-state="loading"] {
+        min-height: clamp(170px, 25vh, 260px);
+        display: grid;
+        place-content: center;
+    }
+    &[data-diagram-state]:not([data-diagram-state="error"]) .mermaid-source,
+    &[data-diagram-state="ready"] .mermaid-status { display: none; }
+
+    .mermaid-status, .mermaid-source summary {
+        color: var(--cl-control-text-color);
+        font: 1.35rem/1.6 var(--cl-font-ui);
+    }
+    .mermaid-source summary { cursor: pointer; }
+    .mermaid-status button {
+        margin-inline-start: .6em;
+        padding: .35em .5em;
+        border: 0;
+        background: transparent;
+        color: var(--cl-accent-color);
+        font: inherit;
+        cursor: pointer;
+    }
+}
+
+.mermaid-modal.native-zoom {
+    .mermaid-modal-controls { display: none; }
+    .mermaid-modal-content { overflow: auto; }
+    .mermaid-modal-header { justify-content: flex-end; }
+}

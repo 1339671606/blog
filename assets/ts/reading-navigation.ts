@@ -34,8 +34,8 @@ export function setupReadingNavigation() {
     });
     document.querySelectorAll<HTMLElement>("[data-reading-toc]").forEach(button => {
         button.addEventListener("click", () => {
-            if (matchMedia("(max-width: 1023px)").matches) { open("toc", button); return; }
-            const toc = document.querySelector<HTMLElement>("#TableOfContents");
+            const toc = document.querySelector<HTMLElement>(".right-sidebar #TableOfContents");
+            if (!toc?.getClientRects().length) { open("toc", button); return; }
             const active = toc?.querySelector<HTMLElement>(".active-class > a") || toc?.querySelector<HTMLElement>("a");
             active?.focus({ preventScroll: true });
         });

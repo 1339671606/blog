@@ -32,7 +32,7 @@
 .arrival-social:hover { color: var(--cl-accent-color); }
 .arrival-notebook { min-width: 0; padding: 12px; }
 .arrival-paper {
-    position: relative; isolation: isolate; padding: 27px; border: 1px solid var(--cl-border-color); border-radius: 7px;
+    display: flex; flex-direction: column; position: relative; isolation: isolate; padding: 27px; border: 1px solid var(--cl-border-color); border-radius: 7px;
     background: var(--cl-bg-color); transform: rotate(2deg); box-shadow: 0 12px 28px rgba(73,49,34,.045);
     &::before { content: ""; position: absolute; z-index: -2; inset: -5px 4px 3px -9px; transform: rotate(-5deg); border: 1px solid var(--cl-border-color); border-radius: 7px; background: var(--cl-quote-bg-color); }
     &::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--cl-bg-color); }
@@ -40,7 +40,8 @@
 .arrival-paper-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--cl-control-text-color); font-size: 1.05rem; }
 .arrival-paper-heading > span:last-child { font: 1rem var(--cl-font-mono); letter-spacing: .1em; color: var(--cl-accent-color); }
 .arrival-paper-quote { margin: 35px 0 32px; color: var(--cl-heading-color); font: 600 2.85rem/1.65 var(--cl-font-body); }
-.arrival-note { display: block; padding-top: 23px; border-top: 1px solid var(--cl-border-color); color: var(--cl-text-color); }
+.arrival-note { order: 1; display: block; padding-top: 23px; border-top: 1px solid var(--cl-border-color); color: var(--cl-text-color); }
+.arrival-note-summary { display: none; }
 .arrival-note-label { color: var(--cl-control-text-color); font-size: 1.05rem; }
 .arrival-note h2 { margin: 10px 0 14px; font: 600 1.75rem/1.65 var(--cl-font-body); color: var(--cl-heading-color); }
 .arrival-note:hover h2 { color: var(--cl-accent-color); }
@@ -71,16 +72,28 @@
 @media (max-width: 767px) {
     .arrival-shell { padding: 20px 24px 14px; }
     .arrival-brand { font-size: 1.3rem; }
-    .arrival-stage { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 40px 0; }
+    .arrival-stage { grid-template-columns: minmax(0, 1fr); gap: 25px; padding: 26px 0 30px; }
     .arrival-intro h1 { font-size: clamp(4.8rem, 14vw, 6.5rem); margin-top: 25px; }
     .arrival-motto { font-size: 1.9rem; }
     .arrival-description { font-size: 1.25rem; }
     .arrival-identity img { width: 55px; height: 55px; }
     .arrival-notebook { padding: 4px 6px; }
-    .arrival-paper { padding: 22px; transform: rotate(1deg); }
-    .arrival-paper-quote { margin: 22px 0; font-size: 2.4rem; }
+    .arrival-paper { padding: 20px; transform: rotate(1deg); }
+    .arrival-note { order: 0; border: 0; padding: 0; }
+    .arrival-note-label { display: none; }
+    .arrival-note h2 { margin: 7px 0; font-size: 2.2rem; line-height: 1.4; }
+    .arrival-note-summary { display: block; margin: 0 0 10px; color: var(--cl-text-color); font-size: 1.3rem; line-height: 1.65; }
+    .arrival-note-meta { align-items: center; font-size: 1.2rem; }
+    .arrival-paper-quote {
+        order: 1;
+        margin: 12px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--cl-border-color);
+        color: var(--cl-control-text-color);
+        font-size: 1.2rem;
+        font-weight: 400;
+    }
     .arrival-paper-quote br { display: none; }
-    .arrival-note { padding-top: 18px; }
     .arrival-footer { font-size: 1rem; }
     .arrival-seal { width: 34px; height: 34px; }
 }

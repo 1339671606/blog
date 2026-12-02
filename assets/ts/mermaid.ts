@@ -1,4 +1,5 @@
 declare const mermaid: {
+    startOnLoad: boolean;
     initialize(config: Record<string, any>): void;
     run(options: { nodes: HTMLElement[] }): Promise<void>;
 };
@@ -23,6 +24,33 @@ interface MermaidConfig {
 }
 
 type Scheme = 'light' | 'dark';
+
+// Keep the library out of the critical path, including pages with charts far below the fold.
+const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js';
+let library: Promise<void> | undefined;
+let libraryFailed = false;
+
+function loadMermaid() {
+    if (!library) {
+        library = new Promise<void>((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = MERMAID_CDN;
+            const failed = () => {
+                libraryFailed = true;
+                script.remove();
+                reject(new Error('Mermaid unavailable'));
+            };
+            script.onload = () => {
+                if (typeof mermaid === 'undefined') { failed(); return; }
+                mermaid.startOnLoad = false;
+                resolve();
+            };
+            script.onerror = failed;
+            document.head.append(script);
+        });
+    }
+    return library;
+}
 
 const PANZOOM_CDN = 'https://cdn.jsdelivr.net/npm/panzoom@9.4.3/+esm';
 const ZOOM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg>';
@@ -190,22 +218,20 @@ function prepareDiagram(el: HTMLElement) {
     }
 }
 
-async function renderOffscreen(sources: string[]): Promise<string[]> {
+async function renderOffscreen(source: string): Promise<string> {
     const container = document.createElement('div');
+    const node = document.createElement('pre');
     container.className = 'mermaid-offscreen';
-    document.body.appendChild(container);
-    const nodes = sources.map(src => {
-        const n = document.createElement('pre');
-        n.className = 'mermaid';
-        n.innerHTML = src;
-        container.appendChild(n);
-        return n;
-    });
+    node.className = 'mermaid';
+    node.textContent = source;
+    container.append(node);
+    document.body.append(container);
     try {
-        await mermaid.run({ nodes });
+        await mermaid.run({ nodes: [node] });
         if (document.fonts) await document.fonts.ready;
-        nodes.forEach(prepareDiagram);
-        return nodes.map(n => n.innerHTML);
+        prepareDiagram(node);
+        if (!node.querySelector('svg')) throw new Error('Missing diagram');
+        return node.innerHTML;
     } finally {
         container.remove();
     }
@@ -222,10 +248,8 @@ function syncScrollState(el: HTMLElement) {
 
 function setupWrappers(elements: NodeListOf<HTMLElement>) {
     elements.forEach((el, idx) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'mermaid-wrapper';
-        el.parentNode!.insertBefore(wrapper, el);
-        wrapper.appendChild(el);
+        const wrapper = el.parentElement!;
+        wrapper.dataset.diagramState = 'waiting';
         wrapper.insertAdjacentHTML(
             'beforeend',
             `<div class="mermaid-toolbar"><button type="button" data-idx="${idx}" aria-label="放大查看" title="放大查看">${ZOOM_ICON}</button></div>`,
@@ -263,7 +287,8 @@ function setupModal(elements: NodeListOf<HTMLElement>) {
     };
 
     const closeModal = () => {
-        modal.classList.remove('active');
+        modal.classList.remove('active', 'native-zoom');
+        modalContent.removeAttribute('tabindex');
         document.body.style.overflow = previousOverflow;
         pzInstance?.dispose();
         pzInstance = null;
@@ -300,13 +325,20 @@ function setupModal(elements: NodeListOf<HTMLElement>) {
         document.body.style.overflow = 'hidden';
         document.getElementById('mermaid-modal-close')!.focus();
 
-        const pz = await loadPanzoom();
-        setTimeout(() => {
-            if (!modal.classList.contains('active')) return;
+        // The SVG is already on the page. Native scrolling works even while zoom tools load.
+        modal.classList.add('native-zoom');
+        modalContent.tabIndex = 0;
+        wrapper.classList.add('ready');
+        try {
+            const pz = await loadPanzoom();
+            if (!wrapper.isConnected) return;
             pzInstance = pz(wrapper, { maxZoom: 10, minZoom: 0.05, bounds: false });
+            modal.classList.remove('native-zoom');
+            modalContent.removeAttribute('tabindex');
             fitToScreen();
-            wrapper.classList.add('ready');
-        }, 50);
+        } catch {
+            // Keep the original SVG scrollable if the optional zoom module is offline.
+        }
     };
 
     // Event delegation
@@ -328,7 +360,16 @@ function setupModal(elements: NodeListOf<HTMLElement>) {
     document.getElementById('mermaid-modal-close')!.addEventListener('click', closeModal);
     modalBody.addEventListener('click', (e) => { if (e.target === modalBody) closeModal(); });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('active')) {
+        if (!modal.classList.contains('active')) return;
+        if (e.key === 'Tab') {
+            const controls = Array.from(modal.querySelectorAll<HTMLElement>('button, [tabindex="0"]'))
+                .filter(button => button.getClientRects().length);
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+        if (e.key === 'Escape') {
             e.preventDefault();
             e.stopImmediatePropagation();
             closeModal();
@@ -336,76 +377,112 @@ function setupModal(elements: NodeListOf<HTMLElement>) {
     }, true);
 }
 
-export async function initMermaidPage(config: MermaidConfig) {
-    const elements = document.querySelectorAll('.mermaid') as NodeListOf<HTMLElement>;
+export function initMermaidPage(config: MermaidConfig) {
+    const elements = document.querySelectorAll<HTMLElement>('.mermaid-wrapper > .mermaid');
     if (!elements.length) return;
-
-    const sources = Array.from(elements).map(el => el.innerHTML);
-    const perDiagramTransparent = sources.map(src => /%%\s*transparent\s*%%/i.test(src));
-    const cache: Record<Scheme, string[]> = { light: [], dark: [] };
-    const pending: Partial<Record<Scheme, Promise<string[]>>> = {};
-    let queue: Promise<unknown> = Promise.resolve();
-
-    const themes = {
-        light: buildThemeConfig(config, 'light'),
-        dark: buildThemeConfig(config, 'dark'),
-    };
-    const baseConfig = buildBaseConfig(config);
-
-    const applyTransparency = (el: HTMLElement, i: number) => {
-        if (config.transparentBackground || perDiagramTransparent[i]) {
-            el.querySelector('svg')?.style.setProperty('background', 'transparent');
-        }
-    };
 
     setupWrappers(elements);
     setupModal(elements);
-
-    const renderScheme = (scheme: Scheme): Promise<string[]> => {
-        if (cache[scheme].length) return Promise.resolve(cache[scheme]);
-        if (pending[scheme]) return pending[scheme]!;
-        const task = queue.then(async () => {
+    const themes = { light: buildThemeConfig(config, 'light'), dark: buildThemeConfig(config, 'dark') };
+    const baseConfig = buildBaseConfig(config);
+    // Mermaid shares its configuration across calls. Only the off-screen render needs serialization.
+    let queue = Promise.resolve();
+    const render = (source: string, scheme: Scheme) => {
+        const task = queue.then(() => {
             initWithTheme(scheme, themes, baseConfig);
-            const diagrams = await renderOffscreen(sources);
-            cache[scheme] = diagrams;
-            return diagrams;
+            return renderOffscreen(source);
         });
-        queue = task.catch(() => {});
-        pending[scheme] = task;
-        task.then(() => { delete pending[scheme]; }, () => { delete pending[scheme]; });
+        queue = task.then(() => {}, () => {});
         return task;
     };
 
-    const showScheme = async (scheme: Scheme) => {
-        const diagrams = await renderScheme(scheme);
-        if (scheme !== getScheme()) return;
-        elements.forEach((el, i) => {
-            el.innerHTML = diagrams[i];
-            el.style.visibility = '';
-            el.dataset.processed = 'true';
-            el.dataset.mermaidReady = 'true';
-            applyTransparency(el, i);
-            syncScrollState(el);
+    const handlers = new Map<Element, () => void>();
+    const near = new Set<Element>();
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                near.add(entry.target);
+                handlers.get(entry.target)?.();
+            } else {
+                near.delete(entry.target);
+            }
+        }
+    }, { rootMargin: '280px 0px' }) : null;
+    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(entries => {
+        for (const entry of entries) syncScrollState(entry.target as HTMLElement);
+    }) : null;
+
+    elements.forEach(el => {
+        const wrapper = el.parentElement!;
+        const source = wrapper.querySelector('[data-mermaid-source]')!.textContent ?? '';
+        const sourceDetails = wrapper.querySelector('details')!;
+        const status = document.createElement('div');
+        status.className = 'mermaid-status';
+        const message = document.createElement('span');
+        message.setAttribute('role', 'status');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = '重试';
+        retry.hidden = true;
+        status.append(message, retry);
+        wrapper.insertBefore(status, sourceDetails);
+        const cache = new Map<Scheme, string>();
+        let requested: Scheme | undefined;
+        let rendered: Scheme | undefined;
+
+        const show = async () => {
+            const scheme = getScheme();
+            if (requested === scheme || wrapper.dataset.diagramState === 'error') return;
+            requested = scheme;
+            if (rendered === scheme) return;
+            wrapper.dataset.diagramState = rendered ? 'ready' : 'loading';
+            message.textContent = '正在加载图表…';
+            retry.hidden = true;
+            try {
+                let svg = cache.get(scheme);
+                if (!svg) {
+                    await loadMermaid();
+                    if (requested !== scheme) return;
+                    svg = await render(source, scheme);
+                    cache.set(scheme, svg);
+                }
+                if (requested !== scheme || getScheme() !== scheme) return;
+                el.innerHTML = svg;
+                if (config.transparentBackground || /%%\s*transparent\s*%%/i.test(source)) {
+                    el.querySelector('svg')?.style.setProperty('background', 'transparent');
+                }
+                el.dataset.processed = 'true';
+                el.dataset.mermaidReady = 'true';
+                el.hidden = false;
+                rendered = scheme;
+                wrapper.dataset.diagramState = 'ready';
+                syncScrollState(el);
+            } catch {
+                if (requested !== scheme) return;
+                wrapper.dataset.diagramState = 'error';
+                el.hidden = true;
+                rendered = undefined;
+                message.textContent = '图表暂时无法显示。';
+                retry.hidden = false;
+            } finally {
+                if (requested === scheme) requested = undefined;
+            }
+        };
+        retry.addEventListener('click', () => {
+            if (libraryFailed) {
+                libraryFailed = false;
+                library = undefined;
+            }
+            requested = undefined;
+            wrapper.dataset.diagramState = 'waiting';
+            void show();
         });
-    };
-
-    const syncAll = () => elements.forEach(syncScrollState);
-    window.addEventListener('resize', syncAll, { passive: true });
-    if (typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(syncAll);
-        elements.forEach(el => observer.observe(el));
-    }
-
+        handlers.set(wrapper, show);
+        if (observer) observer.observe(wrapper);
+        else { near.add(wrapper); void show(); }
+        resize?.observe(el);
+    });
     window.addEventListener('onColorSchemeChange', () => {
-        showScheme(getScheme()).catch(error => console.error('Mermaid theme change:', error));
+        for (const wrapper of near) handlers.get(wrapper)?.();
     });
-    await showScheme(getScheme());
-
-    // Pre-render alternate theme during idle time
-    const alt: Scheme = getScheme() === 'dark' ? 'light' : 'dark';
-    const idle = window.requestIdleCallback ?? ((fn: IdleRequestCallback) => setTimeout(fn, 1000));
-    idle(() => {
-        renderScheme(alt).catch(error => console.error('Mermaid alternate theme:', error));
-    });
-
 }

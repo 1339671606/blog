@@ -1,0 +1,8 @@
+{{- .Page.Store.Set "hasMermaid" true -}}
+<div class="mermaid-wrapper">
+    <div class="mermaid" hidden></div>
+    <details class="mermaid-source">
+        <summary>查看图表源码</summary>
+        <pre data-mermaid-source>{{ .Inner | htmlEscape | safeHTML }}</pre>
+    </details>
+</div>

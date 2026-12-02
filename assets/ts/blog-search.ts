@@ -52,17 +52,13 @@ function bestSection(entry: SearchEntry, query: string): SearchSection | undefin
 function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string): HTMLElement {
     const article = document.createElement("article");
     article.className = "blog-search-card";
-    const link = document.createElement("a");
-    const section = bestSection(entry, query);
-    const destination = new URL(entry.permalink, location.origin);
-    if (section) {
-        destination.searchParams.set("find", query.slice(0, 160));
-        if (section.anchor) destination.hash = section.anchor;
-    }
-    link.href = destination.href;
     const title = document.createElement("h2");
-    appendHighlighted(title, entry.title, pattern);
-    link.append(title);
+    const titleLink = document.createElement("a");
+    titleLink.href = entry.permalink;
+    appendHighlighted(titleLink, entry.title, pattern);
+    title.append(titleLink);
+    article.append(title);
+    const section = bestSection(entry, query);
     const meta = document.createElement("div");
     meta.className = "blog-search-meta";
     if (entry.date) {
@@ -82,17 +78,20 @@ function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string): 
         draft.textContent = "草稿";
         meta.append(draft);
     }
-    link.append(meta);
+    article.append(meta);
     if (section) {
-        const location = document.createElement("div");
-        location.className = "blog-search-section";
-        location.textContent = "命中章节 · " + section.title + " ↗";
-        link.append(location);
+        const destination = new URL(titleLink.href);
+        destination.searchParams.set("find", query.slice(0, 160));
+        destination.hash = section.anchor;
+        const sectionLink = document.createElement("a");
+        sectionLink.className = "blog-search-section";
+        sectionLink.href = destination.href;
+        sectionLink.textContent = "命中章节 · " + section.title + " →";
+        article.append(sectionLink);
     }
     const excerpt = document.createElement("p");
     appendHighlighted(excerpt, excerptFor(section ? { ...entry, content: section.content, prose: section.content } : entry, pattern), pattern);
-    link.append(excerpt);
-    article.append(link);
+    article.append(excerpt);
     return article;
 }
 function setupSearch(root: HTMLElement) {
@@ -133,18 +132,20 @@ function setupSearch(root: HTMLElement) {
             if (current !== revision) return;
             const pattern = patternFor(query);
             const termPatterns = termPatternsFor(query);
-            const matches = data.map(entry => {
+            const normalizedQuery = query.replace(/\s+/g, " ").toLowerCase();
+            const matches = data.flatMap(entry => {
                 const taxonomy = (entry.categories || []).concat(entry.tags || []).join(" ");
                 const haystack = `${entry.title}\n${taxonomy}\n${entry.content}`;
                 const allMatched = termPatterns.every(term => countMatches(haystack, term) > 0);
-                if (!allMatched) return { entry, score: 0 };
-                return {
+                if (!allMatched) return [];
+                return [{
                     entry,
+                    exactTitle: entry.title.trim().replace(/\s+/g, " ").toLowerCase() === normalizedQuery,
                     score: countMatches(entry.title, pattern) * 10
                         + countMatches(taxonomy, pattern) * 5
                         + countMatches(entry.content, pattern),
-                };
-            }).filter(result => result.score > 0).sort((a, b) => b.score - a.score);
+                }];
+            }).sort((a, b) => Number(b.exactTitle) - Number(a.exactTitle) || b.score - a.score);
             for (const result of matches) results.append(renderSearchEntry(result.entry, pattern, query));
             status.textContent = matches.length
                 ? "找到 " + matches.length + " 篇笔记"
@@ -165,6 +166,11 @@ function setupSearch(root: HTMLElement) {
         syncClear();
         void search();
         input.focus();
+    });
+    root.querySelector<HTMLButtonElement>("[data-search-example]")?.addEventListener("click", event => {
+        clearTimeout(timer);
+        input.value = (event.currentTarget as HTMLButtonElement).value;
+        void search();
     });
     const schedule = () => {
         syncClear();
@@ -188,7 +194,14 @@ function setupSearch(root: HTMLElement) {
         syncClear();
         void search(false);
     });
-    input.value = new URL(window.location.href).searchParams.get("keyword") || "";
+    const url = new URL(window.location.href);
+    input.value = url.searchParams.get("keyword") || "";
+    if (url.hash === "#" + input.id) {
+        input.focus();
+        input.select();
+        url.hash = "";
+        history.replaceState(history.state, "", url);
+    }
     syncClear();
     void search(false);
 }

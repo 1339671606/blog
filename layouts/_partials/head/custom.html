@@ -1,6 +1,7 @@
 {{/* Plain CSS keeps modern scrollbar feature queries compatible with Stack's Sass compiler. */}}
 {{- $scrollbars := resources.Get "css/scrollbars.css" | minify | resources.Fingerprint "sha256" -}}
 <link rel="stylesheet" href="{{ $scrollbars.RelPermalink }}">
+{{ with .Site.GetPage "/page/search" }}<link rel="search" href="{{ .RelPermalink }}">{{ end }}
 
 {{/* Only the home page can introduce a first visit; article deep links stay direct. */}}
 {{- $homeURL := .Site.Home.RelPermalink -}}

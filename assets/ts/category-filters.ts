@@ -61,3 +61,17 @@ function setupCategoryFilters(nav: HTMLElement) {
 }
 
 document.querySelectorAll<HTMLElement>(".category-filters").forEach(setupCategoryFilters);
+
+const tagPicker = document.querySelector<HTMLDetailsElement>(".mobile-tag-picker");
+if (tagPicker) {
+    document.addEventListener("click", event => {
+        if (tagPicker.open && event.target instanceof Node && !tagPicker.contains(event.target)) tagPicker.open = false;
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && tagPicker.open) {
+            tagPicker.open = false;
+            tagPicker.querySelector("summary")?.focus();
+        }
+    });
+    window.addEventListener("pageshow", () => { tagPicker.open = false; });
+}
