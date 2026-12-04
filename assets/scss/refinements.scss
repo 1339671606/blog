@@ -15,23 +15,25 @@
 .collection-count { font-size: 1.1rem; padding: 3px 7px; border-radius: 5px; background: var(--cl-quote-bg-color); color: var(--cl-control-text-color); white-space: nowrap; }
 .collection-term-card > p { margin: 10px 0; font-size: 1.2rem; line-height: 1.7; color: var(--cl-control-text-color); }
 .collection-term-action { margin-top: auto; padding-top: 13px; color: var(--cl-accent-color); font-size: 1.15rem; }
-.collection-note-list { border: 1px solid var(--cl-border-color); border-radius: 13px; background: var(--cl-bg-color); overflow: hidden; }
+.collection-note-list { border-top: 1px solid var(--cl-border-color); }
 .collection-note-list > article + article { border-top: 1px solid var(--cl-border-color); }
-.collection-note { display: flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 100px; padding: 22px; color: var(--cl-text-color); }
-.collection-note:hover { background: var(--cl-item-hover-bg-color); }
-.collection-note-main { min-width: 0; }
-.collection-note h2 { margin: 0; color: var(--cl-heading-color); font: 600 2rem/1.5 var(--cl-font-body); overflow-wrap: anywhere; }
-.collection-note-meta, .blog-search-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-top: 9px; color: var(--cl-control-text-color); font-size: 1.1rem; }
-.collection-category { color: var(--cl-accent-color); }
-.collection-draft { padding: 1px 6px; border-radius: 4px; background: var(--cl-quote-bg-color); color: var(--cl-control-text-color); font-size: 1rem; }
-.collection-note-description { margin: 10px 0 0; font-size: 1.2rem; color: var(--cl-control-text-color); line-height: 1.7; }
-.collection-note-arrow { flex-shrink: 0; color: var(--cl-accent-color); font-size: 2rem; }
-/* Category numbers align with the title's first line, while dates stay under the title. */
-.collection-note-list--numbered {
-    .collection-note { display: grid; grid-template-columns: minmax(2.6rem, max-content) minmax(0, 1fr) auto; column-gap: 16px; align-items: start; }
-    .collection-note-number { color: var(--cl-control-text-color); font: 400 1.2rem/3rem var(--cl-font-mono); font-variant-numeric: tabular-nums; }
-    .collection-note-arrow { align-self: center; }
+.collection-note {
+    display: grid;
+    grid-template-columns: minmax(2.6rem, max-content) minmax(0, 1fr) fit-content(35%);
+    grid-template-areas: "number title meta" ". summary summary";
+    align-items: baseline;
+    gap: 0 16px;
+    padding: 16px 0;
+    color: var(--cl-text-color);
 }
+.collection-note-number { grid-area: number; color: var(--cl-accent-color); font: 400 1.2rem/1.5 var(--cl-font-mono); }
+.collection-note h2 { grid-area: title; margin: 0; color: var(--cl-heading-color); font: 600 2rem/1.45 var(--cl-font-body); overflow-wrap: anywhere; }
+.collection-note:hover h2, .collection-note:focus-visible h2 { color: var(--cl-accent-color); text-decoration: underline; text-underline-offset: 0.2em; }
+.collection-note-description { grid-area: summary; max-width: 64ch; margin: 4px 0 0; font-size: 1.3rem; line-height: 1.7; color: var(--cl-control-text-color); overflow-wrap: anywhere; }
+.collection-note-meta { grid-area: meta; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px 10px; font-size: 1.15rem; color: var(--cl-control-text-color); }
+.collection-note-meta > span { overflow-wrap: anywhere; }
+.collection-draft { padding: 1px 6px; border-radius: 4px; background: var(--cl-quote-bg-color); color: var(--cl-control-text-color); font-size: 1rem; }
+.blog-search-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-top: 9px; color: var(--cl-control-text-color); font-size: 1.1rem; }
 .collection-subsections { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
 .collection-subsections a { padding: 9px 13px; border: 1px solid var(--cl-border-color); border-radius: 8px; color: var(--cl-accent-color); font-size: 1.25rem; }
 .collection-empty { padding: 28px; border: 1px dashed var(--cl-border-color); border-radius: 12px; background: var(--cl-bg-color); }
@@ -106,13 +108,14 @@
     .collection-term-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
     .collection-term-card { min-height: 115px; padding: 20px; }
     .collection-term-top h2 { font-size: 1.9rem; }
-    .collection-note { padding: 20px 18px; gap: 14px; }
-    .collection-note h2 { font-size: 1.9rem; }
-    .collection-note-list--numbered {
-        .collection-note { grid-template-columns: minmax(2.2rem, max-content) minmax(0, 1fr) auto; column-gap: 12px; }
-        .collection-note-number { font-size: 1.1rem; line-height: 2.85rem; }
+    .collection-note {
+        grid-template-columns: minmax(2.2rem, max-content) minmax(0, 1fr);
+        grid-template-areas: "number title" ". summary" ". meta";
+        column-gap: 10px;
+        padding: 14px 0;
     }
-    .collection-note-meta { font-size: 1.05rem; }
+    .collection-note h2 { font-size: 1.9rem; }
+    .collection-note-meta { justify-content: flex-start; margin-top: 4px; }
     .reading-tools { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 3px; padding: 4px; }
     .reading-tools button { min-height: 38px; padding: 7px 9px; font-size: 1.15rem; }
     .blog-search-card { padding: 20px; }

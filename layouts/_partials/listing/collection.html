@@ -51,21 +51,18 @@
         </section>
         {{ else }}
         {{- $offset := mul (sub $paginator.PageNumber 1) $paginator.PagerSize -}}
-        <section class="collection-note-list{{ if $numbered }} collection-note-list--numbered{{ end }}" aria-label="文章列表">
+        <section class="collection-note-list" aria-label="文章列表">
             {{ range $index, $entry := $paginator.Pages }}
             <article>
                 <a class="collection-note" href="{{ .RelPermalink }}">
-                    {{ if $numbered }}<span class="collection-note-number">{{ printf "%02d" (add $offset (add $index 1)) }}</span>{{ end }}
-                    <div class="collection-note-main">
-                        <h2>{{ .Title }}</h2>
-                        {{ with (or .Params.summary .Params.description) }}<p class="collection-note-description">{{ . | plainify }}</p>{{ end }}
-                        <div class="collection-note-meta">
-                            {{ if $browse }}<span>约 {{ .ReadingTime }} 分钟阅读</span>{{ else if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Params.dateLabel | default "发布日期" }}：{{ .Date.Format "2006-01-02" }}</time>{{ end }}
-                            {{ range first 1 (.GetTerms "categories") }}<span class="collection-category">{{ .LinkTitle }}</span>{{ end }}
-                            {{ if .Draft }}<span class="collection-draft">草稿</span>{{ end }}
-                        </div>
+                    <span class="collection-note-number">{{ printf "%02d" (add $offset (add $index 1)) }}</span>
+                    <h2>{{ .Title }}</h2>
+                    {{ with (or .Params.summary .Params.description) }}<p class="collection-note-description">{{ . | plainify }}</p>{{ end }}
+                    <div class="collection-note-meta">
+                        {{ if not $numbered }}{{ range first 1 (.GetTerms "categories") }}<span class="collection-category">{{ .LinkTitle }}</span>{{ end }}{{ end }}
+                        {{ if $browse }}<span>{{ .ReadingTime }} 分钟</span>{{ else if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Params.dateLabel | default "发布日期" }}：{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+                        {{ if .Draft }}<span class="collection-draft">草稿</span>{{ end }}
                     </div>
-                    <span class="collection-note-arrow" aria-hidden="true">↗</span>
                 </a>
             </article>
             {{ end }}

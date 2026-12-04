@@ -68,7 +68,6 @@
 .category-option:hover { color: var(--cl-accent-color); border-color: currentColor; }
 .mobile-tag-picker { display: none; }
 .tag-clear { margin-inline-start: auto; color: var(--cl-accent-color); font: 1.2rem/1.5 var(--cl-font-ui); }
-.collection-note-main .collection-note-description { margin: 5px 0 7px; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
     .category-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
     .category-option { padding: 9px; }

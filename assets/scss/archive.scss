@@ -174,7 +174,7 @@
 .archive-entry {
     position: relative;
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    grid-template-columns: 5rem minmax(0, 1fr);
     align-items: baseline;
     gap: 14px;
     padding: 13px 6px 13px 23px;
@@ -219,7 +219,6 @@
     color: var(--cl-control-text-color);
 }
 .archive-draft { color: var(--cl-accent-color); }
-.archive-entry-arrow { color: var(--cl-control-text-color); font-size: 1.4rem; }
 
 .archive-empty {
     padding: 32px;
@@ -250,7 +249,7 @@
     .archive-month { grid-template-columns: minmax(0, 1fr); gap: 5px; }
     .archive-month-name { padding: 0; font-size: 1.4rem; }
     .archive-entry-list { grid-column: 1; margin-inline-start: 4px; }
-    .archive-entry { grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 8px; padding: 11px 2px 11px 15px; }
+    .archive-entry { grid-template-columns: 4rem minmax(0, 1fr); gap: 8px; padding: 11px 2px 11px 15px; }
     .archive-entry::before { top: 21px; }
     .archive-entry-title { font-size: 1.65rem; }
 }
