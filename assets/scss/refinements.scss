@@ -15,15 +15,27 @@
 .collection-count { font-size: 1.1rem; padding: 3px 7px; border-radius: 5px; background: var(--cl-quote-bg-color); color: var(--cl-control-text-color); white-space: nowrap; }
 .collection-term-card > p { margin: 10px 0; font-size: 1.2rem; line-height: 1.7; color: var(--cl-control-text-color); }
 .collection-term-action { margin-top: auto; padding-top: 13px; color: var(--cl-accent-color); font-size: 1.15rem; }
-.collection-note-list { border-top: 1px solid var(--cl-border-color); }
-.collection-note-list > article + article { border-top: 1px solid var(--cl-border-color); }
+.collection-note-list {
+    --note-paper: #fdfbf6;
+    --note-edge: #d7cdbf;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+:root[data-scheme="dark"] .collection-note-list {
+    --note-paper: #2c2824;
+    --note-edge: #51483e;
+}
 .collection-note {
     display: grid;
     grid-template-columns: minmax(2.6rem, max-content) minmax(0, 1fr) fit-content(35%);
     grid-template-areas: "number title meta" ". summary summary";
     align-items: baseline;
     gap: 0 16px;
-    padding: 16px 0;
+    padding: 16px clamp(12px, 2.6%, 22px);
+    border: 1px solid var(--note-edge);
+    border-radius: 9px;
+    background: var(--note-paper);
     color: var(--cl-text-color);
 }
 .collection-note-number { grid-area: number; color: var(--cl-accent-color); font: 400 1.2rem/1.5 var(--cl-font-mono); }
@@ -112,7 +124,7 @@
         grid-template-columns: minmax(2.2rem, max-content) minmax(0, 1fr);
         grid-template-areas: "number title" ". summary" ". meta";
         column-gap: 10px;
-        padding: 14px 0;
+        padding-block: 14px;
     }
     .collection-note h2 { font-size: 1.9rem; }
     .collection-note-meta { justify-content: flex-start; margin-top: 4px; }
