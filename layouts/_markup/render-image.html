@@ -64,19 +64,32 @@ Shared ./assets paths are relative to the Markdown source file, not its public U
     ) -}}
 {{- end -}}
 
-{{ partial "helper/responsive-image" (dict 
-    "Resource" $image.Resource
-    "Widths" (cond .Page.Site.Params.ImageProcessing.Content.Enabled .Page.Site.Params.ImageProcessing.Content.Widths nil)
-    "Attributes" (merge $attributes (dict 
-        "src" $image.Permalink
-        "width" $image.Width
-        "height" $image.Height
-        "alt" $alt
-        "title" $title
-        "data-title-escaped" ($title | htmlEscape)
-        "data-caption-kind" (cond $autoCaption "filename" "text")
-        "class" (cond $galleryImage "gallery-image" "")
-        "loading" "lazy"
-        "sizes" "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px"
-    ))
-) }}
+{{/* Give an early lead image priority without fetching the first screenshot of
+     a long article that may be many sections below the fold. */}}
+{{- $lead := and (eq .Ordinal 0) (in (substr .Page.RawContent 0 480) .Destination) -}}
+{{- $sizes := "(max-width: 767px) calc(100vw - 72px), (max-width: 1023px) calc(75vw - 120px), (max-width: 1279px) min(820px, 80vw - 134px), min(776px, 60vw - 151px)" -}}
+{{- if not $lead -}}{{- $sizes = printf "auto, %s" $sizes -}}{{- end -}}
+{{- $attributes = merge $attributes (dict
+    "src" $image.Permalink
+    "width" $image.Width
+    "height" $image.Height
+    "alt" $alt
+    "title" $title
+    "data-title-escaped" ($title | htmlEscape)
+    "data-caption-kind" (cond $autoCaption "filename" "text")
+    "class" (cond $galleryImage "gallery-image" "")
+    "loading" (cond $lead "eager" "lazy")
+    "fetchpriority" (cond $lead "high" "auto")
+    "decoding" "async"
+    "sizes" $sizes
+) -}}
+{{- $processing := .Page.Site.Params.ImageProcessing.Content -}}
+{{- $widths := cond $processing.Enabled $processing.Widths nil -}}
+{{- if and $widths $image.Resource (not $imageURL.IsAbs) (not $imageURL.Host) (eq $image.Resource.MediaType.Type "image/png") -}}
+    {{/* Stack uses img.src for the full-size zoom link. Only srcset selects
+         optimized previews. Avoid a second set of PNG thumbnails. */}}
+    {{- $candidates := partial "helper/webp-srcset" (dict "image" $image.Resource "widths" $widths) -}}
+    {{- $attributes = merge $attributes (dict "srcset" $candidates) -}}
+    {{- $widths = slice -}}
+{{- end -}}
+{{- partial "helper/responsive-image" (dict "Resource" $image.Resource "Widths" $widths "Attributes" $attributes) -}}

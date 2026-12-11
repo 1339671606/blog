@@ -1,0 +1,17 @@
+{{/* Lossless WebP keeps text and line art sharp. A resized diagram can
+     weigh more than its full-size version, so compare from largest down. */}}
+{{- $image := .image -}}
+{{- $full := $image.Process "webp lossless" -}}
+{{- $best := $image -}}
+{{- if lt (len $full.Content) (len $image.Content) -}}{{- $best = $full -}}{{- end -}}
+{{- $srcset := slice (printf "%s %dw" $best.RelPermalink $best.Width) -}}
+{{- range sort .widths "value" "desc" -}}
+    {{- if lt . $image.Width -}}
+        {{- $preview := $image.Resize (printf "%dx webp lossless" .) -}}
+        {{- if lt (len $preview.Content) (len $best.Content) -}}
+            {{- $best = $preview -}}
+            {{- $srcset = (slice (printf "%s %dw" $best.RelPermalink $best.Width)) | append $srcset -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return (delimit $srcset ", ") -}}

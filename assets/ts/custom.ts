@@ -1,3 +1,5 @@
+import "./main";
+import { setupArticleGallery } from "./article-gallery";
 import { setupCodeLineNumbers } from "./code-lines";
 import { setupReadingNavigation } from "./reading-navigation";
 import { setupSearchTarget } from "./search-target";
@@ -190,6 +192,7 @@ function setupSearchShortcut() {
 
 function setupProjectUI() {
     setupMobileMenu();
+    setupArticleGallery();
     setupVisibleAccents();
     setupReadingNavigation();
     setupReadingTools();

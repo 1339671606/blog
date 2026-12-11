@@ -1,0 +1,8 @@
+{{/* Bundle Stack and the project entry point once, preserving Stack's translations. */}}
+{{- $params := dict
+    "codeblock" (dict "copy" (i18n "article.codeblock.copy") "copied" (i18n "article.codeblock.copied"))
+    "viewerStyle" hugo.Data.external.PhotoSwipe.Style
+    "viewerCore" hugo.Data.external.PhotoSwipe.Core
+-}}
+{{- $script := resources.Get "ts/custom.ts" | js.Build (dict "minify" hugo.IsProduction "params" $params "targetPath" "ts/site.js") | fingerprint -}}
+<script src="{{ $script.RelPermalink }}" defer></script>

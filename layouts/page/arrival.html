@@ -2,7 +2,6 @@
 {{ define "left-sidebar" }}<span hidden aria-hidden="true"></span>{{ end }}
 {{ define "main" }}
 {{- $posts := partial "helper/pages.html" .Site.Home -}}
-{{- $avatar := partial "helper/image" (dict "Image" .Site.Params.sidebar.avatar "Resources" resources "Context" .) -}}
 <div class="arrival-shell">
     <header class="arrival-header">
         <a class="arrival-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
@@ -10,7 +9,7 @@
     </header>
     <div class="arrival-stage">
         <section class="arrival-intro" aria-labelledby="arrival-title">
-            <div class="arrival-identity">{{ with $avatar }}<img src="{{ .Permalink }}" width="72" height="72" alt="proli 的头像">{{ end }}<div><span class="arrival-kicker">PROLI / FIELD NOTES</span><p>很高兴，在这里遇见你</p></div></div>
+            <div class="arrival-identity">{{ partial "helper/avatar" (dict "size" 64 "sizes" "(max-width: 767px) 55px, 64px" "class" "arrival-avatar") }}<div><span class="arrival-kicker">PROLI / FIELD NOTES</span><p>很高兴，在这里遇见你</p></div></div>
             <h1 id="arrival-title">你好，<br>我是 <em>proli</em>。</h1>
             <p class="arrival-motto">折腾一点技术，留下几页笔记。</p>
             <p class="arrival-description">从前端到 Linux，从数据库到 Shell。<br>把学到的知识和遇到的问题，慢慢写清楚。</p>

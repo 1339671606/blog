@@ -658,3 +658,24 @@
     .welcome-page * { transition: none !important; }
     .welcome-page a:hover { transform: none !important; }
 }
+
+.welcome-note-mobile { display: none; }
+@media (max-width: 767px) {
+    .welcome-page { display: flex; flex-direction: column; }
+    .welcome-heading-line, .welcome-eyebrow, .welcome-intro-footnote, .welcome-lead { display: none; }
+    .welcome-intro { padding: 20px; }
+    .welcome-intro h1 { margin: 0; }
+    .welcome-actions { margin-top: 16px; }
+    .welcome-reading .welcome-section-heading { display: flex; align-items: center; gap: 8px; }
+    .welcome-reading .welcome-section-heading h2 { margin: 0; font-size: 2rem; }
+    .welcome-reading .welcome-overline { display: none; }
+    .welcome-reading .welcome-section-heading > .welcome-text-link { margin: 0; white-space: nowrap; }
+    .welcome-note-mobile { order: 4; margin-top: 20px; }
+    .welcome-hero { order: 1; }
+    .welcome-note-desktop { display: none; }
+    .welcome-note-mobile { display: block; border: 1px solid var(--cl-border-color); border-radius: 10px; background: var(--cl-quote-bg-color); font-size: 1.2rem; }
+    .welcome-note-mobile > summary { cursor: pointer; min-height: 44px; padding: 12px 16px; color: var(--cl-control-text-color); }
+    .welcome-note-mobile .welcome-note { margin: 0; border: 0; border-radius: 0; background: transparent; }
+    .welcome-reading { order: 2; margin-top: 24px; }
+    .welcome-topics-section { order: 3; margin-top: 28px; }
+}

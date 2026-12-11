@@ -1,0 +1,14 @@
+{{/* Keep modern scrollbar feature queries out of LibSass, then ship one stylesheet. */}}
+{{- $theme := resources.Get "scss/style.scss" | toCSS -}}
+{{- $scrollbars := resources.Get "css/scrollbars.css" -}}
+{{- $style := slice $theme $scrollbars | resources.Concat "css/site.css" | minify | resources.Fingerprint "sha256" -}}
+<link rel="stylesheet" fetchpriority="high" href="{{ $style.RelPermalink }}">
+
+{{/* These layouts are single pages. Inline their own rules without making
+     every article download them or opening another blocking connection. */}}
+{{- $pages := dict "arrival" "arrival" "archives" "archive" "links" "resources" -}}
+{{- $pageStyle := cond .IsHome "welcome" (index $pages .Layout) -}}
+{{- with $pageStyle -}}
+    {{- $css := resources.Get (printf "scss/%s.scss" .) | toCSS | minify -}}
+    <style>{{ $css.Content | safeCSS }}</style>
+{{- end -}}

@@ -7,7 +7,12 @@ hasCJKLanguage: true
 theme: "hugo-theme-stack"
 
 params:
-  favicon: "img/github-avatar.png"
+  # The head partial generates a small favicon from the sidebar avatar.
+  favicon: ""
+  imageProcessing:
+    content:
+      enabled: true
+      widths: [480, 800, 1080, 1600]
   dateFormat:
     published: "2006-01-02"
     lastUpdated: "2006-01-02"

@@ -1,0 +1,9 @@
+{{- with resources.Get site.Params.sidebar.avatar -}}
+    {{- $small := .Resize "64x webp lossless" -}}
+    {{- $medium := .Resize "128x webp lossless" -}}
+    {{- $large := .Resize "224x webp lossless" -}}
+    <img src="{{ $medium.RelPermalink }}" sizes="{{ $.sizes }}"
+        srcset="{{ $small.RelPermalink }} 64w, {{ $medium.RelPermalink }} 128w, {{ $large.RelPermalink }} 224w"
+        width="{{ $.size }}" height="{{ $.size }}" class="{{ $.class }}"
+        loading="eager" fetchpriority="low" decoding="async" alt="proli 的头像">
+{{- end -}}

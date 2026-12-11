@@ -4,15 +4,9 @@
 <aside id="site-navigation" aria-label="站点导航" class="sidebar left-sidebar sticky {{ if .Site.Params.sidebar.compact }}compact{{ end }}">
     <header>
         {{ with .Site.Params.sidebar.avatar }}
-            {{- $avatar := partial "helper/image" (dict "Image" . "Resources" resources "Context" $) -}}
             <figure class="site-avatar">
                 <a href="{{ $welcomeURL }}" aria-label="打开欢迎页" title="打开欢迎页">
-                    <img src="{{ $avatar.Permalink }}"
-                        width="{{ $avatar.Width }}"
-                        height="{{ $avatar.Height }}"
-                        class="site-logo"
-                        loading="lazy"
-                        alt="proli 的头像">
+                    {{ partial "helper/avatar" (dict "size" 110 "sizes" "(max-width: 767px) clamp(36px, 10vw, 44px), 110px" "class" "site-logo") }}
                 </a>
                 {{ with $.Site.Params.sidebar.emoji }}
                     <span class="emoji">{{ . }}</span>
