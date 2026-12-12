@@ -138,3 +138,25 @@ html[data-reader-mode="focus"] {
     outline: 2px solid var(--cl-accent-color);
     outline-offset: 2px;
 }
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+    :root:not([data-reader-mode="focus"]) .article-page .main-container.extended {
+        --left-sidebar-max-width: clamp(165px, calc(25vw - 176px), 220px);
+        --right-sidebar-max-width: clamp(280px, calc(60vw - 555px), 375px);
+        gap: clamp(20px, calc(5vw - 50px), 28px);
+    }
+    .article-page .main-article { --card-padding: clamp(26px, calc(4vw - 29px), 32px); }
+}
+@media (min-width: 768px) and (max-height: 610px) {
+    .left-sidebar {
+        --sidebar-avatar-size: clamp(52px, calc(30vh - 86px), 90px);
+        --sidebar-element-separation: 10px;
+        gap: 10px;
+        padding-block: 18px;
+    }
+    .left-sidebar #main-menu { gap: 6px; }
+}
+@media (min-width: 768px) and (max-height: 490px) {
+    .left-sidebar .site-description { display: none; }
+    .left-sidebar #main-menu > li > a { padding-block: 6px; }
+}

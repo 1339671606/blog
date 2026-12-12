@@ -1,5 +1,16 @@
 const ZOOM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg>';
 
+// Use the spare desktop margin first. Never squeeze a wide chart below 75% (12px for a 16px label).
+function fitInlineDiagram(el: HTMLElement) {
+    const available = el.clientWidth;
+    const desktop = matchMedia("(min-width: 1024px)").matches;
+    for (const svg of el.querySelectorAll<SVGSVGElement>(":scope > svg[data-diagram-theme]")) {
+        const width = svg.viewBox.baseVal.width;
+        svg.classList.toggle("fits-column", desktop && width > 0 && width * .75 <= available);
+    }
+    syncScrollState(el);
+}
+
 function syncScrollState(el: HTMLElement) {
     const wrapper = el.closest('.mermaid-wrapper');
     if (!wrapper) return;
@@ -50,7 +61,7 @@ export function initMermaidPage(zoomModule: string) {
         modal!.classList.remove('active', 'native-zoom');
         content.removeAttribute('tabindex');
         document.body.style.overflow = previousOverflow;
-        syncScrollState(origin);
+        fitInlineDiagram(origin);
         origin = undefined;
         returnFocus?.focus({preventScroll: true});
     }
@@ -85,7 +96,7 @@ export function initMermaidPage(zoomModule: string) {
     }
 
     const resize = 'ResizeObserver' in window ? new ResizeObserver(entries => {
-        for (const {target} of entries) syncScrollState(target as HTMLElement);
+        for (const {target} of entries) fitInlineDiagram(target as HTMLElement);
     }) : null;
     document.querySelectorAll<HTMLElement>('.mermaid-wrapper > .mermaid').forEach(diagram => {
         const toolbar = document.createElement('div');
@@ -104,6 +115,7 @@ export function initMermaidPage(zoomModule: string) {
             void open(diagram, button);
         });
         diagram.addEventListener('scroll', () => syncScrollState(diagram), {passive: true});
+        fitInlineDiagram(diagram);
         resize?.observe(diagram);
     });
 

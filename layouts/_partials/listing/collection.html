@@ -64,6 +64,12 @@
                         {{ if .Draft }}<span class="collection-draft">草稿</span>{{ end }}
                     </div>
                 </a>
+                {{- if in .Site.Params.mainSections .Type -}}
+                    {{- $chapters := partialCached "listing/resume-headings" (dict "headings" .Fragments.Headings "prefix" "") .RelPermalink -}}
+                    {{- with $chapters -}}
+                    <a class="collection-resume" data-bookmark-key="proli:section:v1:{{ $entry.RelPermalink }}" data-chapters="{{ . | jsonify }}" hidden></a>
+                    {{- end -}}
+                {{- end -}}
             </article>
             {{ end }}
         </section>

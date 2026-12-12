@@ -18,7 +18,12 @@
     {{ end }}
     {{ if $hasReader }}
     <div class="article-reader-toolbar">
-        {{ if $Page.Scratch.Get "TOCEnabled" }}<button type="button" class="reading-context-trigger reading-mobile-toc" data-reading-toc aria-haspopup="dialog" aria-controls="reading-toc-dialog">文章目录</button>{{ end }}
+        {{ if $Page.Scratch.Get "TOCEnabled" }}<a href="#article-outline" class="reading-context-trigger reading-mobile-toc" data-reading-toc aria-label="文章目录"><span>文章</span>目录</a>{{ end }}
+        {{ if findRE `<pre\b` $Page.Content 1 }}
+        <button type="button" class="reader-mode-toggle wrap-preference" data-wrap-default disabled aria-pressed="false" aria-label="长代码默认换行" title="长代码默认换行">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 11h14a3.5 3.5 0 0 1 0 7h-5m3-3-3 3 3 3M3 18h4"/></svg>
+        </button>
+        {{ end }}
         <button type="button" class="reader-mode-toggle" data-reader-toggle data-reader-key="{{ printf "proli:%s:reader-mode:v1" $Page.Site.Home.RelPermalink }}" aria-controls="site-navigation" aria-pressed="false" aria-label="开启沉浸阅读" title="开启沉浸阅读">
             <span aria-hidden="true">{{ partial "helper/icon" "reader" }}</span><span class="reader-exit-label" aria-hidden="true">退出</span>
         </button>

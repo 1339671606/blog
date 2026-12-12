@@ -1,3 +1,5 @@
+import { readingLine } from "./scrollspy";
+
 /* Dialogs keep the article in place; they never reuse the desktop TOC's IDs. */
 export function setupReadingNavigation() {
     const dialogs = [...document.querySelectorAll<HTMLDialogElement>(".reading-drawer")];
@@ -12,7 +14,7 @@ export function setupReadingNavigation() {
         let current: HTMLAnchorElement | undefined;
         for (const link of links) {
             const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-            if (target && target.getBoundingClientRect().top <= 110) current = link;
+            if (target && target.getBoundingClientRect().top <= readingLine()) current = link;
             link.removeAttribute("aria-current");
         }
         (current || links[0])?.setAttribute("aria-current", "location");
@@ -20,7 +22,8 @@ export function setupReadingNavigation() {
     const open = (name: string, trigger: HTMLElement) => {
         const dialog = document.getElementById(name === "notes" ? "related-notes-dialog" : "reading-toc-dialog") as HTMLDialogElement | null;
         if (!dialog || dialog.open) return;
-        origin = trigger; savedY = window.scrollY; jumping = false;
+        origin = trigger.closest(".reading-tools.is-expanded")?.querySelector<HTMLElement>("[data-tools-toggle]") || trigger;
+        savedY = window.scrollY; jumping = false;
         updateCurrentChapter(dialog);
         dialog.showModal();
         document.documentElement.classList.add("reading-drawer-open");
@@ -33,7 +36,20 @@ export function setupReadingNavigation() {
         button.addEventListener("click", () => open(button.dataset.readingOpen!, button));
     });
     document.querySelectorAll<HTMLElement>("[data-reading-toc]").forEach(button => {
-        button.addEventListener("click", () => {
+        if (button instanceof HTMLAnchorElement) {
+            button.setAttribute("role", "button");
+            button.addEventListener("keydown", event => {
+                if (event.key === " ") {
+                    event.preventDefault();
+                    if (!event.repeat) button.click();
+                }
+            });
+            button.setAttribute("aria-haspopup", "dialog");
+            button.setAttribute("aria-controls", "reading-toc-dialog");
+        }
+        button.addEventListener("click", event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
             const toc = document.querySelector<HTMLElement>(".right-sidebar #TableOfContents");
             if (!toc?.getClientRects().length) { open("toc", button); return; }
             const active = toc?.querySelector<HTMLElement>(".active-class > a") || toc?.querySelector<HTMLElement>("a");
@@ -64,6 +80,7 @@ export function setupReadingNavigation() {
         });
         dialog.querySelectorAll<HTMLAnchorElement>(".reading-drawer-toc a").forEach(link => {
             link.addEventListener("click", event => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                 const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
                 if (!target) return;
                 event.preventDefault();

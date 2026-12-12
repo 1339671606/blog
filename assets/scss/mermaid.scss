@@ -118,6 +118,17 @@
 
 .mermaid-offscreen .mermaid { padding: 0; }
 
+@media (min-width: 1024px) {
+    .article-content > .mermaid-wrapper {
+        margin-inline: calc(12px - var(--card-padding));
+        max-width: none;
+    }
+    .article-content .mermaid {
+        padding-inline: 0;
+        > svg.fits-column { min-width: 0 !important; }
+    }
+}
+
 .mermaid-wrapper,
 .mermaid-offscreen,
 .mermaid-modal {

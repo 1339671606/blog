@@ -39,20 +39,41 @@ function alignWrappedNumbers(pre: HTMLElement) {
 export function setupCodeWrapping() {
     const buttons = new Map<HTMLElement, HTMLButtonElement>();
     const touch = window.matchMedia("(pointer: coarse)");
-    const refresh = (pre: HTMLElement) => {
-        const button = buttons.get(pre);
-        if (!button) return;
-        const wrapped = pre.classList.contains("code-wrapped");
-        button.hidden = !wrapped && pre.scrollWidth <= pre.clientWidth + 1;
-        const container = button.parentElement!;
-        const code = pre.querySelector("code");
-        const copyNeedsRoom = button.hidden && touch.matches && !!container.querySelector(".copyCodeButton")
-            && !!code && code.getBoundingClientRect().right > container.getBoundingClientRect().right - 48;
-        container.classList.toggle("code-copy-above", copyNeedsRoom);
-        if (wrapped) alignWrappedNumbers(pre);
+    const preference = document.querySelector<HTMLButtonElement>("[data-wrap-default]");
+    const key = "proli:wrap-long-lines:v1";
+    const overrides = new Map<HTMLElement, boolean>();
+    let auto = false;
+    try { auto = localStorage.getItem(key) === "on"; } catch { /* Session only. */ }
+
+    // Measure each batch before writing classes. The source text never changes.
+    const refresh = (blocks: HTMLElement[]) => {
+        const measurements = blocks.map(pre => {
+            const button = buttons.get(pre)!;
+            const container = button.parentElement!;
+            const code = pre.querySelector("code");
+            const overflow = pre.scrollWidth > pre.clientWidth + 1;
+            const wasWrapped = pre.classList.contains("code-wrapped");
+            const wrapped = (overrides.get(pre) ?? auto) && (overflow || wasWrapped);
+            const copyNeedsRoom = !overflow && !wrapped && touch.matches && !!container.querySelector(".copyCodeButton")
+                && !!code && code.getBoundingClientRect().right > container.getBoundingClientRect().right - 48;
+            return { pre, button, container, overflow, wasWrapped, wrapped, copyNeedsRoom };
+        });
+        for (const { pre, button, container, overflow, wasWrapped, wrapped, copyNeedsRoom } of measurements) {
+            container.classList.toggle("code-copy-above", copyNeedsRoom);
+            button.hidden = !overflow && !wrapped && !wasWrapped;
+            if (wrapped === wasWrapped) continue;
+            pre.classList.toggle("code-wrapped", wrapped);
+            button.setAttribute("aria-pressed", String(wrapped));
+            button.textContent = wrapped ? "取消换行" : "换行";
+            if (wrapped) pre.scrollLeft = 0;
+            else pre.querySelector(".code-gutter")?.replaceChildren();
+        }
+        for (const { pre, wrapped } of measurements) {
+            if (wrapped) alignWrappedNumbers(pre);
+        }
     };
     const observer = typeof ResizeObserver === "function"
-        ? new ResizeObserver(entries => entries.forEach(entry => refresh(entry.target as HTMLElement)))
+        ? new ResizeObserver(entries => refresh(entries.map(entry => entry.target as HTMLElement)))
         : null;
 
     for (const pre of document.querySelectorAll<HTMLElement>(".main-article .article-content pre.numbered-code")) {
@@ -69,17 +90,33 @@ export function setupCodeWrapping() {
         container.prepend(button);
         buttons.set(pre, button);
         button.addEventListener("click", () => {
-            const wrapped = pre.classList.toggle("code-wrapped");
-            button.setAttribute("aria-pressed", String(wrapped));
-            button.textContent = wrapped ? "取消换行" : "换行";
-            if (wrapped) pre.scrollLeft = 0;
-            else pre.querySelector(".code-gutter")?.replaceChildren();
-            refresh(pre);
+            overrides.set(pre, !pre.classList.contains("code-wrapped"));
+            refresh([pre]);
         });
-        refresh(pre);
         observer?.observe(pre);
     }
-    const refreshAll = () => buttons.forEach((_, pre) => refresh(pre));
+    if (!buttons.size) return;
+    const refreshAll = () => refresh([...buttons.keys()]);
+    const applyPreference = () => {
+        if (preference) {
+            preference.disabled = false;
+            preference.setAttribute("aria-pressed", String(auto));
+            preference.title = auto ? "关闭长代码默认换行" : "开启长代码默认换行";
+        }
+        overrides.clear();
+        refreshAll();
+    };
+    preference?.addEventListener("click", () => {
+        auto = !auto;
+        try { localStorage.setItem(key, auto ? "on" : "off"); } catch { /* Session only. */ }
+        applyPreference();
+    });
+    window.addEventListener("storage", event => {
+        if (event.key && event.key !== key) return;
+        auto = event.newValue === "on";
+        applyPreference();
+    });
+    applyPreference();
     touch.addEventListener("change", refreshAll);
     if (!observer) window.addEventListener("resize", refreshAll);
     document.fonts?.ready.then(refreshAll);

@@ -1,0 +1,18 @@
+{{/* The empty parent Hugo creates for a skipped heading level is not a chapter. */}}
+{{- $labels := newScratch -}}
+{{- $labels.Set "chapters" dict -}}
+{{- range $i, $heading := .headings -}}
+    {{- $prefix := $.prefix -}}
+    {{- if and $heading.ID (ge $heading.Level 2) -}}
+        {{- $number := printf "%s%d" $prefix (add $i 1) -}}
+        {{- $title := $heading.Title | plainify | htmlUnescape | strings.TrimSpace -}}
+        {{- $labels.SetInMap "chapters" $heading.ID (printf "%s %s" $number $title) -}}
+        {{- $prefix = printf "%s." $number -}}
+    {{- end -}}
+    {{- with $heading.Headings -}}
+        {{- range $id, $label := partial "listing/resume-headings" (dict "headings" . "prefix" $prefix) -}}
+            {{- $labels.SetInMap "chapters" $id $label -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return ($labels.Get "chapters") -}}

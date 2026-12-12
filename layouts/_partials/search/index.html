@@ -1,0 +1,36 @@
+{{- $pages := partial "helper/pages.html" .Site.Home -}}
+{{- $result := slice -}}
+{{- $quick := slice -}}
+{{- range $pages -}}
+    {{- $html := .Content -}}
+    {{- $prose := $html | replaceRE "(?is)<pre\\b[^>]*>.*?</pre>" " " | replaceRE "(?is)<h[1-6]\\b[^>]*>.*?</h[1-6]>" " " | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{/* Split on actual rendered headings, preserving Hugo's Chinese and duplicate IDs. */}}
+    {{- $headingPattern := `(?is)<h[1-6]\b[^>]*\bid="[^"]+"[^>]*>.*?</h[1-6]>` -}}
+    {{- $sections := slice -}}
+    {{- $headings := slice -}}
+    {{- range split (replaceRE $headingPattern "READER_SECTION_BREAK$0" $html) "READER_SECTION_BREAK" -}}
+        {{- $chunk := . -}}
+        {{- $heading := index ((findRE $headingPattern $chunk 1) | default (slice "")) 0 -}}
+        {{- $anchor := "" -}}{{- $title := "文章开头" -}}
+        {{- if $heading -}}
+            {{- $anchor = replaceRE `(?is)^.*?\bid="([^"]+)".*$` "$1" $heading | htmlUnescape -}}
+            {{- $title = $heading | plainify | htmlUnescape | strings.TrimSpace -}}
+            {{- $headings = $headings | append (dict "title" $title "anchor" $anchor) -}}
+        {{- end -}}
+        {{- $text := $chunk | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+        {{- if $text -}}
+            {{/* Keep one copy of the section text. Only command tokens are needed for code ranking. */}}
+            {{- $code := delimit (findRE `(?is)<code\b[^>]*>.*?</code>` $chunk) " " | plainify | htmlUnescape -}}
+            {{- $tokens := findRE `[A-Za-z0-9_]+` (lower $code) | uniq -}}
+            {{- $sections = $sections | append (dict "title" $title "anchor" $anchor "content" $text "code" (delimit $tokens " ")) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $categories := slice -}}{{- range .GetTerms "categories" -}}{{- $categories = $categories | append .LinkTitle -}}{{- end -}}
+    {{- $tags := slice -}}{{- range .GetTerms "tags" -}}{{- $tags = $tags | append .LinkTitle -}}{{- end -}}
+    {{- $date := "" -}}{{- if not .Date.IsZero -}}{{- $date = .Date.Format "2006-01-02" -}}{{- end -}}
+    {{- $meta := dict "title" .Title "permalink" .RelPermalink "date" $date "dateLabel" (.Params.dateLabel | default "发布日期") "draft" .Draft "categories" $categories "tags" $tags -}}
+    {{- $summary := (.Params.summary | default $prose) | plainify | htmlUnescape | truncate 100 -}}
+    {{- $result = $result | append (merge $meta (dict "prose" $summary "sections" $sections)) -}}
+    {{- $quick = $quick | append (merge $meta (dict "prose" $summary "sections" $headings)) -}}
+{{- end -}}
+{{- return (dict "full" $result "quick" $quick) -}}

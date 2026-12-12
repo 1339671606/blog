@@ -1,5 +1,35 @@
+import { readingLine } from "./scrollspy";
+
+// Use current chapter labels, including for bookmarks made before cards supported resume.
+function setupListBookmarks() {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-bookmark-key]");
+    if (!links.length) return;
+    const refresh = () => {
+        for (const link of links) {
+            const card = link.parentElement!.querySelector<HTMLAnchorElement>("a.collection-note")!;
+            let id: string | null = null;
+            try { id = localStorage.getItem(link.dataset.bookmarkKey!); } catch { /* Private browsing. */ }
+            const chapters = id && JSON.parse(link.dataset.chapters!);
+            if (!id || !Object.prototype.hasOwnProperty.call(chapters, id)) {
+                link.hidden = true;
+                link.removeAttribute("href");
+                continue;
+            }
+            link.href = card.href + "#" + encodeURIComponent(id);
+            link.textContent = "继续阅读 · " + chapters[id] + " →";
+            link.hidden = false;
+        }
+    };
+    refresh();
+    window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
+    window.addEventListener("storage", event => {
+        if (!event.key || event.key.startsWith("proli:section:v1:")) refresh();
+    });
+}
+
 // Save the real heading ID, so editing text above a section does not move the bookmark.
 export function setupReadingResume() {
+    setupListBookmarks();
     const link = document.querySelector<HTMLAnchorElement>("a[data-resume-key]");
     const content = document.querySelector<HTMLElement>(".main-article .article-content");
     if (!link || !content) return;
@@ -30,7 +60,7 @@ export function setupReadingResume() {
         window.clearTimeout(timer);
         timer = undefined;
         if (window.scrollY <= 0) return;
-        const line = Math.min(120, window.innerHeight * .2);
+        const line = readingLine();
         let lo = 0, hi = headings.length;
         while (lo < hi) {
             const mid = Math.floor((lo + hi) / 2);

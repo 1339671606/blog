@@ -1,8 +1,9 @@
-import "./main";
+import Stack from "./main";
 import { setupArticleGallery } from "./article-gallery";
 import { setupCodeLineNumbers } from "./code-lines";
 import { setupReadingNavigation } from "./reading-navigation";
 import { setupSearchTarget } from "./search-target";
+import { setupHeadingLinks } from "./heading-links";
 import { setupReadingResume } from "./reading-resume";
 import { setupScrollableTables } from "./table-scroll";
 import { setupOutputFolds } from "./output-fold";
@@ -63,6 +64,27 @@ function setupVisibleAccents() {
 function setupReadingTools() {
     const tools = document.querySelector<HTMLElement>(".reading-tools");
     if (!tools) return;
+    const toggle = tools.querySelector<HTMLButtonElement>("[data-tools-toggle]")!;
+    const compact = matchMedia("(max-width: 1023px)");
+    const setExpanded = (open: boolean) => {
+        tools.classList.toggle("is-expanded", open);
+        toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setExpanded(!tools.classList.contains("is-expanded")));
+    compact.addEventListener("change", () => setExpanded(false));
+    document.addEventListener("click", event => {
+        if (!tools.classList.contains("is-expanded") || toggle.contains(event.target as Node)) return;
+        setExpanded(false);
+    });
+    tools.addEventListener("focusout", event => {
+        if (event.relatedTarget && !tools.contains(event.relatedTarget as Node)) setExpanded(false);
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !tools.classList.contains("is-expanded")) return;
+        event.preventDefault();
+        setExpanded(false);
+        toggle.focus({ preventScroll: true });
+    });
     const hasRelatedNotes = document.documentElement.classList.contains("reading-navigation-ready")
         && !!tools.querySelector('[data-reading-open="notes"]');
     const headingToggle = document.querySelector<HTMLButtonElement>("[data-reader-toggle]");
@@ -121,7 +143,7 @@ function setupReaderMode() {
     };
     controls.forEach(button => button.addEventListener("click", () => setMode(!focused())));
     document.addEventListener("keydown", event => {
-        if (event.key !== "Escape" || !focused() || document.querySelector(".pswp--open, .reading-drawer[open]")) return;
+        if (event.defaultPrevented || event.key !== "Escape" || !focused() || document.querySelector(".pswp--open, .reading-drawer[open]")) return;
         const target = event.target as HTMLElement | null;
         if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
         setMode(false);
@@ -203,7 +225,9 @@ function setupProjectUI() {
     setupSearchTarget();
     setupOutputFolds();
     setupCodeLineNumbers();
+    setupHeadingLinks();
     setupSearchShortcut();
+    Stack.init();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupProjectUI);
 else setupProjectUI();

@@ -26,16 +26,31 @@
     --note-paper: #2c2824;
     --note-edge: #51483e;
 }
+.collection-note-list > article {
+    border: 1px solid var(--note-edge);
+    border-radius: 9px;
+    background: var(--note-paper);
+    min-width: 0;
+    --note-indent: calc(2.6rem + 16px);
+    --note-inset: clamp(12px, 2.6%, 22px);
+}
+.collection-resume:not([hidden]) {
+    display: block;
+    width: fit-content;
+    margin: -6px var(--note-inset) 14px calc(var(--note-inset) + var(--note-indent));
+    color: var(--cl-accent-color);
+    font: 1.25rem/1.65 var(--cl-font-ui);
+    overflow-wrap: anywhere;
+    &:hover, &:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+}
 .collection-note {
     display: grid;
     grid-template-columns: minmax(2.6rem, max-content) minmax(0, 1fr) fit-content(35%);
     grid-template-areas: "number title meta" ". summary summary";
     align-items: baseline;
     gap: 0 16px;
-    padding: 16px clamp(12px, 2.6%, 22px);
-    border: 1px solid var(--note-edge);
-    border-radius: 9px;
-    background: var(--note-paper);
+    padding: 16px var(--note-inset);
+    border-radius: inherit;
     color: var(--cl-text-color);
 }
 .collection-note-number { grid-area: number; color: var(--cl-accent-color); font: 400 1.2rem/1.5 var(--cl-font-mono); }
@@ -86,6 +101,7 @@
 .blog-search-status { margin: 25px 0 13px; color: var(--cl-control-text-color); font-size: 1.25rem; }
 .blog-search-results { display: grid; gap: 13px; }
 .blog-search-card { padding: 23px; border: 1px solid var(--cl-border-color); border-radius: 12px; background: var(--cl-bg-color); }
+.blog-search-card.is-selected { border-color: var(--cl-accent-color); box-shadow: inset 3px 0 var(--cl-accent-color); }
 .blog-search-card h2 a { color: inherit; }
 .blog-search-card .blog-search-section { display: inline-flex; align-items: center; }
 .blog-search-card a:hover { color: var(--cl-accent-color); text-decoration: underline; text-underline-offset: .18em; }
@@ -119,6 +135,8 @@
     .collection-term-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
     .collection-term-card { min-height: 115px; padding: 20px; }
     .collection-term-top h2 { font-size: 1.9rem; }
+    .collection-note-list > article { --note-indent: calc(2.2rem + 10px); }
+    .collection-resume:not([hidden]) { padding-block: 6px; margin-block: -10px 8px; }
     .collection-note {
         grid-template-columns: minmax(2.2rem, max-content) minmax(0, 1fr);
         grid-template-areas: "number title" ". summary" ". meta";

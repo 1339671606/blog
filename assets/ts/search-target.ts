@@ -1,10 +1,10 @@
+import { patternFor, queryTerms, termPattern } from "./search-terms";
+
 /* Search annotations affect the rendered page only, never the source Markdown. */
 export function setupSearchTarget() {
     const content = document.querySelector<HTMLElement>(".main-article .article-content");
     const query = new URL(location.href).searchParams.get("find")?.trim().slice(0, 160);
     if (!content || !query) return;
-    const terms = query.split(/\s+/).filter(Boolean);
-    const pattern = new RegExp(terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
     let anchor = "";
     try { anchor = decodeURIComponent(location.hash.slice(1)); } catch { }
     const headings = [...content.querySelectorAll<HTMLElement>("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]")];
@@ -22,6 +22,12 @@ export function setupSearchTarget() {
     });
     const nodes: Text[] = [];
     while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    const exact = queryTerms(query).map(termPattern).join("|");
+    const literal = new RegExp(exact);
+    const insensitive = new RegExp(exact, "i");
+    const pattern = /^[a-z]{2}$/.test(query) && nodes.some(node => literal.test(node.data))
+        ? new RegExp(exact, "g")
+        : nodes.some(node => insensitive.test(node.data)) ? new RegExp(exact, "gi") : patternFor(query);
     const marks: HTMLElement[] = [];
     for (const node of nodes) {
         if (marks.length >= 200) break;
@@ -48,17 +54,29 @@ export function setupSearchTarget() {
     const clear = document.createElement("button");
     clear.type = "button"; clear.textContent = "×"; clear.setAttribute("aria-label", "清除搜索高亮");
     const destination = heading || marks[0];
+    const compact = () => {
+        hint.classList.add("is-compact");
+        window.removeEventListener("scroll", onScroll);
+    };
+    const onScroll = () => {
+        if (!destination || Math.abs(destination.getBoundingClientRect().top - 90) > 160) compact();
+    };
     clear.addEventListener("click", () => {
+        window.removeEventListener("scroll", onScroll);
         destination?.classList.remove("search-landing");
         for (const mark of marks) mark.replaceWith(...mark.childNodes);
+        const oldTop = content.getBoundingClientRect().top;
         hint.remove();
+        if (oldTop < 0) window.scrollBy({ top: content.getBoundingClientRect().top - oldTop, behavior: "instant" });
         const clean = new URL(location.href); clean.searchParams.delete("find"); history.replaceState(null, "", clean);
     });
     hint.append(label, back, clear); content.closest(".main-article")!.before(hint);
-    if (destination) requestAnimationFrame(() => {
+    if (!destination) compact();
+    else requestAnimationFrame(() => {
         if (!hint.isConnected) return;
         destination.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
         destination.classList.add("search-landing");
+        window.addEventListener("scroll", onScroll, { passive: true });
         window.setTimeout(() => destination.classList.remove("search-landing"), 1600);
     });
 }

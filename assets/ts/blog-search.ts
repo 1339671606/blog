@@ -1,20 +1,10 @@
-interface SearchSection { title: string; anchor: string; content: string; }
+import { escapeRegExp, queryTerms, patternFor, termPattern } from "./search-terms";
+
+interface SearchSection { title: string; anchor: string; content?: string; code?: string; }
 interface SearchEntry {
     sections?: SearchSection[];
-    title: string; permalink: string; content: string; prose: string;
+    title: string; permalink: string; content?: string; prose: string;
     date: string; dateLabel: string; draft: boolean; categories: string[]; tags: string[];
-}
-function escapeRegExp(text: string): string {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function queryTerms(query: string): string[] {
-    return [...new Set(query.trim().split(/\s+/).filter(Boolean))];
-}
-function patternFor(query: string): RegExp {
-    return new RegExp(queryTerms(query).map(escapeRegExp).join("|"), "gi");
-}
-function termPatternsFor(query: string): RegExp[] {
-    return queryTerms(query).map(term => new RegExp(escapeRegExp(term), "gi"));
 }
 function countMatches(text: string, pattern: RegExp): number {
     return [...text.matchAll(pattern)].length;
@@ -33,23 +23,60 @@ function appendHighlighted(target: HTMLElement, text: string, pattern: RegExp) {
 }
 function excerptFor(entry: SearchEntry, pattern: RegExp): string {
     const prose = entry.prose || "";
-    const useProse = countMatches(prose, pattern) > 0 || countMatches(entry.content, pattern) === 0;
-    const text = (useProse ? prose || entry.content : entry.content)
+    const content = entry.content || "";
+    const useProse = countMatches(prose, pattern) > 0 || countMatches(content, pattern) === 0;
+    const text = (useProse ? prose || content : content)
         .replace(/[\u2500-\u259f]+/g, " ").replace(/\s+/g, " ").trim();
     const first = text.matchAll(pattern).next().value;
     const start = first ? Math.max(0, first.index! - 35) : 0;
     const end = Math.min(text.length, start + 190);
     return (start ? "… " : "") + text.slice(start, end) + (end < text.length ? " …" : "");
 }
-function bestSection(entry: SearchEntry, query: string): SearchSection | undefined {
-    const terms = query.trim().split(/\s+/).filter(Boolean).map(patternFor);
-    return (entry.sections || []).map(section => ({ section, score:
-        terms.filter(pattern => countMatches(section.content, pattern) > 0).length * 100
-        + terms.filter(pattern => countMatches(section.title, pattern) > 0).length * 15
-        + Math.min(countMatches(section.content, patternFor(query)), 20)
-    })).filter(result => result.score > 0).sort((a, b) => b.score - a.score)[0]?.section;
+function rankEntries(data: SearchEntry[], query: string, allowPartial: boolean) {
+    const terms = queryTerms(query);
+    const loose = terms.map(term => new RegExp(escapeRegExp(term), "i"));
+    const exact = terms.map(term => new RegExp(termPattern(term), "i"));
+    const normalized = query.toLowerCase().replace(/\s+/g, " ");
+    const rank = (entry: SearchEntry, patterns: RegExp[]) => {
+        const taxonomy = [...entry.categories, ...entry.tags].join(" ");
+        const sections = entry.sections || [];
+        const body = entry.content ?? sections.map(s => s.content || s.title).join("\n");
+        const all = [entry.title, taxonomy, body].join("\n");
+        if (!patterns.every(p => p.test(all))) return;
+        let best: SearchSection | undefined;
+        let bestScore = 0;
+        for (const section of sections) {
+            let score = 0;
+            for (const pattern of patterns) {
+                const heading = pattern.test(section.title);
+                if (!heading && !pattern.test(section.content || "")) continue;
+                const command = pattern.test(section.code || "");
+                // Matching more terms beats repeating one term many times.
+                const occurrences = countMatches(section.content || "", new RegExp(pattern.source, "gi"));
+                score += 100 + (heading ? 40 : command ? 20 : 0) + Math.min(occurrences, 10);
+            }
+            if (score && section.title.toLowerCase() === normalized) score += 25;
+            if (score > bestScore) { bestScore = score; best = section; }
+        }
+        const title = entry.title.trim().toLowerCase().replace(/\s+/g, " ");
+        const score = bestScore + patterns.filter(p => p.test(title)).length * 80
+            + patterns.filter(p => p.test(taxonomy)).length * 12;
+        return { entry, section: best, score, exactTitle: title === normalized };
+    };
+    const collect = (patterns: RegExp[]) => data.map(entry => rank(entry, patterns))
+        .filter((hit): hit is NonNullable<typeof hit> => !!hit)
+        .sort((a, b) => Number(b.exactTitle) - Number(a.exactTitle) || b.score - a.score);
+    // For short commands, prefer the literal case ("ss" vs. the process state "Ss").
+    if (/^[a-z]{2}$/.test(query)) {
+        const literal = collect([new RegExp(exact[0].source)]);
+        if (literal.length) return { hits: literal, partial: false, pattern: new RegExp(exact[0].source, "g") };
+    }
+    const matches = collect(exact);
+    const partial = allowPartial && !matches.length && terms.some(term => /^\w+$/.test(term));
+    return { hits: partial ? collect(loose) : matches, partial,
+        pattern: partial ? patternFor(query) : new RegExp(terms.map(termPattern).join("|"), "gi") };
 }
-function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string): HTMLElement {
+function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string, section?: SearchSection): HTMLElement {
     const article = document.createElement("article");
     article.className = "blog-search-card";
     const title = document.createElement("h2");
@@ -58,7 +85,6 @@ function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string): 
     appendHighlighted(titleLink, entry.title, pattern);
     title.append(titleLink);
     article.append(title);
-    const section = bestSection(entry, query);
     const meta = document.createElement("div");
     meta.className = "blog-search-meta";
     if (entry.date) {
@@ -79,20 +105,30 @@ function renderSearchEntry(entry: SearchEntry, pattern: RegExp, query: string): 
         meta.append(draft);
     }
     article.append(meta);
+    article.append(document.createElement("p"));
+    updateSearchDetails(article, entry, pattern, query, section);
+    return article;
+}
+function updateSearchDetails(article: HTMLElement, entry: SearchEntry, pattern: RegExp, query: string, section?: SearchSection) {
+    const excerpt = article.querySelector("p")!;
+    let link = article.querySelector<HTMLAnchorElement>(".blog-search-section");
     if (section) {
-        const destination = new URL(titleLink.href);
+        const destination = new URL(entry.permalink, document.baseURI);
         destination.searchParams.set("find", query.slice(0, 160));
         destination.hash = section.anchor;
-        const sectionLink = document.createElement("a");
-        sectionLink.className = "blog-search-section";
-        sectionLink.href = destination.href;
-        sectionLink.textContent = "命中章节 · " + section.title + " →";
-        article.append(sectionLink);
+        if (!link) {
+            link = document.createElement("a");
+            link.className = "blog-search-section";
+            excerpt.before(link);
+        }
+        link.href = destination.href;
+        link.textContent = "命中章节 · " + section.title + " →";
+    } else {
+        link?.remove();
     }
-    const excerpt = document.createElement("p");
-    appendHighlighted(excerpt, excerptFor(section ? { ...entry, content: section.content, prose: section.content } : entry, pattern), pattern);
-    article.append(excerpt);
-    return article;
+    const source = section?.content ? { ...entry, content: section.content, prose: section.content } : entry;
+    excerpt.replaceChildren();
+    appendHighlighted(excerpt, excerptFor(source, pattern), pattern);
 }
 function setupSearch(root: HTMLElement) {
     const form = root.querySelector<HTMLFormElement>("form")!;
@@ -101,6 +137,7 @@ function setupSearch(root: HTMLElement) {
     const results = root.querySelector<HTMLElement>("[data-search-results]")!;
     const status = root.querySelector<HTMLElement>("[data-search-status]")!;
     const empty = root.querySelector<HTMLElement>("[data-search-empty]")!;
+    const quick: SearchEntry[] = JSON.parse(root.querySelector("[data-search-quick]")?.textContent || "[]");
     let index: Promise<SearchEntry[]> | undefined;
     let revision = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -114,6 +151,19 @@ function setupSearch(root: HTMLElement) {
         }
         return index;
     };
+    let selected: HTMLElement | undefined;
+    let renderedQuery = "";
+    let failed = false;
+    const select = (card?: HTMLElement) => {
+        selected?.classList.remove("is-selected");
+        selected = card;
+        selected?.classList.add("is-selected");
+        if (selected) {
+            selected.scrollIntoView({ block: "nearest" });
+            status.textContent = "第 " + (Array.from(results.children).indexOf(selected) + 1)
+                + " / " + results.childElementCount + " 篇 · " + selected.querySelector("h2")!.textContent;
+        }
+    };
     const search = async (updateURL = true) => {
         syncClear();
         const query = input.value.trim();
@@ -123,38 +173,58 @@ function setupSearch(root: HTMLElement) {
             if (query) url.searchParams.set("keyword", query); else url.searchParams.delete("keyword");
             window.history.replaceState(null, "", url);
         }
+        select();
+        failed = false;
+        renderedQuery = query;
         results.replaceChildren();
         empty.hidden = true;
         if (!query) { status.textContent = "输入关键词开始搜索。"; return; }
-        status.textContent = "正在搜索…";
+        const cards = new Map<string, HTMLElement>();
+        const show = (data: SearchEntry[]) => {
+            const { hits, pattern, partial } = rankEntries(data, query, data !== quick);
+            const focused = document.activeElement;
+            const stale = new Set(cards.keys());
+            hits.forEach(({ entry, section }, index) => {
+                let card = cards.get(entry.permalink);
+                if (!card) {
+                    card = renderSearchEntry(entry, pattern, query, section);
+                    cards.set(entry.permalink, card);
+                } else {
+                    updateSearchDetails(card, entry, pattern, query, section);
+                }
+                stale.delete(entry.permalink);
+                const before = results.children[index];
+                if (before !== card) results.insertBefore(card, before || null);
+            });
+            for (const key of stale) {
+                cards.get(key)!.remove();
+                cards.delete(key);
+            }
+            if (focused instanceof HTMLElement && results.contains(focused) && focused !== document.activeElement)
+                focused.focus({ preventScroll: true });
+            if (selected && !selected.isConnected) select();
+            return partial;
+        };
+        show(quick);
+        status.textContent = cards.size ? "已找到 " + cards.size + " 篇笔记，正在搜索全文…" : "正在搜索全文…";
         try {
             const data = await getIndex();
             if (current !== revision) return;
-            const pattern = patternFor(query);
-            const termPatterns = termPatternsFor(query);
-            const normalizedQuery = query.replace(/\s+/g, " ").toLowerCase();
-            const matches = data.flatMap(entry => {
-                const taxonomy = (entry.categories || []).concat(entry.tags || []).join(" ");
-                const haystack = `${entry.title}\n${taxonomy}\n${entry.content}`;
-                const allMatched = termPatterns.every(term => countMatches(haystack, term) > 0);
-                if (!allMatched) return [];
-                return [{
-                    entry,
-                    exactTitle: entry.title.trim().replace(/\s+/g, " ").toLowerCase() === normalizedQuery,
-                    score: countMatches(entry.title, pattern) * 10
-                        + countMatches(taxonomy, pattern) * 5
-                        + countMatches(entry.content, pattern),
-                }];
-            }).sort((a, b) => Number(b.exactTitle) - Number(a.exactTitle) || b.score - a.score);
-            for (const result of matches) results.append(renderSearchEntry(result.entry, pattern, query));
-            status.textContent = matches.length
-                ? "找到 " + matches.length + " 篇笔记"
-                : (termPatterns.length > 1 ? "没有同时包含所有关键词的笔记" : "没有找到匹配结果");
-            empty.hidden = matches.length > 0;
+            const partial = show(data);
+            status.textContent = cards.size
+                ? "找到 " + cards.size + " 篇笔记" + (partial ? "（部分匹配）" : "")
+                : (queryTerms(query).length > 1 ? "没有同时包含所有关键词的笔记" : "没有找到匹配结果");
+            if (selected) select(selected);
+            empty.hidden = cards.size > 0;
         } catch {
-            if (current === revision) status.textContent = "搜索暂时不可用，请刷新页面后再试。";
+            if (current !== revision) return;
+            failed = true;
+            status.textContent = cards.size
+                ? "已显示标题、分类、标签和小节的匹配结果。全文暂时不可用，可按回车重试。"
+                : "全文搜索暂时不可用，可按回车重试。";
         }
     };
+    input.addEventListener("focus", () => { void getIndex().catch(() => {}); });
     form.addEventListener("submit", event => {
         event.preventDefault();
         clearTimeout(timer);
@@ -173,20 +243,43 @@ function setupSearch(root: HTMLElement) {
         void search();
     });
     const schedule = () => {
+        revision++;
         syncClear();
         clearTimeout(timer);
-        timer = setTimeout(() => { void search(); }, 160);
+        timer = setTimeout(() => { void search(); }, 60);
     };
     input.addEventListener("input", event => { if (!(event as InputEvent).isComposing) schedule(); else syncClear(); });
+    input.addEventListener("compositionstart", () => { revision++; clearTimeout(timer); });
     input.addEventListener("compositionend", schedule);
     input.addEventListener("keydown", event => {
-        if (event.key === "Escape" && input.value) {
+        if (event.isComposing || event.altKey || event.shiftKey) return;
+        if (event.key === "Escape") {
             event.preventDefault();
+            if (!input.value) { input.blur(); return; }
             clearTimeout(timer);
             input.value = "";
-            syncClear();
+            void search();
+            return;
+        }
+        if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key) || !input.value.trim()) return;
+        if (renderedQuery !== input.value.trim()) {
+            clearTimeout(timer);
             void search();
         }
+        if (event.key === "Enter") {
+            if (failed && !selected) return; // Submit retries the full index.
+            event.preventDefault();
+            const link = (selected || results.firstElementChild)?.querySelector<HTMLAnchorElement>("h2 a");
+            if (!link) return;
+            if (event.ctrlKey || event.metaKey) window.open(link.href, "_blank", "noopener");
+            else link.click();
+            return;
+        }
+        if (!results.childElementCount || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const down = event.key === "ArrowDown";
+        const next = down ? selected?.nextElementSibling : selected?.previousElementSibling;
+        select((next || (down ? results.firstElementChild : results.lastElementChild)) as HTMLElement);
     });
     window.addEventListener("popstate", () => {
         clearTimeout(timer);
@@ -195,7 +288,9 @@ function setupSearch(root: HTMLElement) {
         void search(false);
     });
     const url = new URL(window.location.href);
-    input.value = url.searchParams.get("keyword") || "";
+    const initialQuery = url.searchParams.get("keyword") || "";
+    if (!input.value) input.value = initialQuery;
+    if (document.activeElement === input) void getIndex().catch(() => {});
     if (url.hash === "#" + input.id) {
         input.focus();
         input.select();
@@ -203,7 +298,7 @@ function setupSearch(root: HTMLElement) {
         history.replaceState(history.state, "", url);
     }
     syncClear();
-    void search(false);
+    void search(input.value !== initialQuery);
 }
 function initSearch() {
     document.querySelectorAll<HTMLElement>("[data-blog-search]").forEach(setupSearch);

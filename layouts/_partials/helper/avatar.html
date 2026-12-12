@@ -1,7 +1,7 @@
 {{- with resources.Get site.Params.sidebar.avatar -}}
-    {{- $small := .Resize "64x webp lossless" -}}
-    {{- $medium := .Resize "128x webp lossless" -}}
-    {{- $large := .Resize "224x webp lossless" -}}
+    {{- $small := .Resize "64x webp q84" -}}
+    {{- $medium := .Resize "128x webp q84" -}}
+    {{- $large := .Resize "224x webp q84" -}}
     <img src="{{ $medium.RelPermalink }}" sizes="{{ $.sizes }}"
         srcset="{{ $small.RelPermalink }} 64w, {{ $medium.RelPermalink }} 128w, {{ $large.RelPermalink }} 224w"
         width="{{ $.size }}" height="{{ $.size }}" class="{{ $.class }}"
