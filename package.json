@@ -1,0 +1,13 @@
+{
+  "name": "proli-blog-build",
+  "private": true,
+  "scripts": {
+    "diagrams": "node scripts/render-mermaid.mjs",
+    "build": "npm run diagrams && hugo --gc --minify"
+  },
+  "devDependencies": {
+    "mermaid": "11.17.2",
+    "panzoom": "9.4.3",
+    "playwright-core": "1.56.1"
+  }
+}

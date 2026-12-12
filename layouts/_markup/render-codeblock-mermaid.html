@@ -1,8 +1,25 @@
-{{- .Page.Store.Set "hasMermaid" true -}}
-<div class="mermaid-wrapper">
-    <div class="mermaid" hidden></div>
-    <details class="mermaid-source">
-        <summary>查看图表源码</summary>
-        <pre data-mermaid-source>{{ .Inner | htmlEscape | safeHTML }}</pre>
-    </details>
-</div>
+{{- $source := replaceRE "\r\n?" "\n" (trim .Inner "\r\n") -}}
+{{- $hash := crypto.SHA256 $source -}}
+{{- if eq hugo.Environment "mermaid-capture" -}}
+    {{- $input := resources.FromString (printf "mermaid-inputs/%s.txt" $hash) $source -}}
+    {{- $publishInput := $input.RelPermalink -}}
+    {{- $harness := resources.FromString "mermaid-inputs/harness.html" (string (partialCached "article/components/mermaid-capture.html" .Page)) -}}
+    {{- $publishHarness := $harness.RelPermalink -}}
+{{- else -}}
+    {{- .Page.Store.Set "hasMermaid" true -}}
+    {{- $ordinal := .Ordinal -}}
+    <div class="mermaid-wrapper" data-diagram-state="ready">
+        <div class="mermaid" data-processed="true">
+        {{- range slice "light" "dark" -}}
+            {{- $scheme := . -}}
+            {{- $prefix := printf "mm-%s-%s" $hash $scheme -}}
+            {{- with resources.Get (printf "mermaid-generated/%s.%s.svg" $hash $scheme) -}}
+                {{- $svg := replace .Content $prefix (printf "%s-%d" $prefix $ordinal) -}}
+                {{- replace $svg "<svg " (printf "<svg data-diagram-theme=\"%s\" " $scheme) 1 | safeHTML -}}
+            {{- else -}}
+                {{- errorf "%s: missing %s Mermaid SVG for %s. Run npm ci and npm run diagrams before building Hugo." $.Position $scheme $hash -}}
+            {{- end -}}
+        {{- end -}}
+        </div>
+    </div>
+{{- end -}}

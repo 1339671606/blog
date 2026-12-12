@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-scheme="light">
+<head>
+    <meta charset="utf-8">
+    {{ partial "head/style.html" . }}
+</head>
+<body>
+{{- $cfg := site.Params.article.mermaid | default dict -}}
+{{- $flowchart := dict
+    "wrappingWidth" ($cfg.flowchart.wrappingWidth | default 240)
+    "curve" ($cfg.flowchart.curve | default "basis")
+-}}
+{{- with $cfg.flowchart.nodeSpacing }}{{ $flowchart = merge $flowchart (dict "nodeSpacing" .) }}{{ end -}}
+{{- with $cfg.flowchart.rankSpacing }}{{ $flowchart = merge $flowchart (dict "rankSpacing" .) }}{{ end -}}
+{{- with $cfg.flowchart.padding }}{{ $flowchart = merge $flowchart (dict "padding" .) }}{{ end -}}
+{{- $jsConfig := dict
+    "transparentBackground" ($cfg.transparentBackground | default false)
+    "lightTheme"            ($cfg.lightTheme | default "default")
+    "darkTheme"             ($cfg.darkTheme | default "dark")
+    "lightThemeVariables"   ($cfg.lightThemeVariables | default dict)
+    "darkThemeVariables"    ($cfg.darkThemeVariables | default dict)
+    "securityLevel"         ($cfg.securityLevel | default "strict")
+    "look"                  ($cfg.look | default "classic")
+    "htmlLabels"            (not (eq ($cfg.htmlLabels | default true) false))
+    "sequence" (dict
+        "width" ($cfg.sequence.width | default 156)
+        "height" ($cfg.sequence.height | default 56)
+        "actorMargin" ($cfg.sequence.actorMargin | default 140)
+        "noteMargin" ($cfg.sequence.noteMargin | default 8)
+        "messageMargin" ($cfg.sequence.messageMargin | default 40)
+    )
+    "flowchart" $flowchart
+-}}
+{{- with $cfg.maxTextSize }}{{ $jsConfig = merge $jsConfig (dict "maxTextSize" .) }}{{ end -}}
+{{- with $cfg.maxEdges }}{{ $jsConfig = merge $jsConfig (dict "maxEdges" .) }}{{ end -}}
+{{- with $cfg.fontSize }}{{ $jsConfig = merge $jsConfig (dict "fontSize" .) }}{{ end -}}
+{{- with $cfg.fontFamily }}{{ $jsConfig = merge $jsConfig (dict "fontFamily" .) }}{{ end -}}
+{{- with $cfg.curve }}{{ $jsConfig = merge $jsConfig (dict "curve" .) }}{{ end -}}
+{{- with $cfg.logLevel }}{{ $jsConfig = merge $jsConfig (dict "logLevel" .) }}{{ end -}}
+<script type="application/json" id="mermaid-config">{{ $jsConfig | jsonify | safeJS }}</script>
+{{- $renderer := resources.Get "ts/mermaid-build.ts" | js.Build (dict "format" "iife" "targetPath" "mermaid-inputs/renderer.js") -}}
+<script src="{{ $renderer.RelPermalink }}"></script>
+</body>
+</html>

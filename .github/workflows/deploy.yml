@@ -1,4 +1,4 @@
-﻿name: Deploy Hugo to GitHub Pages
+name: Deploy Hugo to GitHub Pages
 
 on:
   push:
@@ -48,12 +48,24 @@ jobs:
           tar -xzf "$archive" -C hugo-bin
           echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
 
+      - name: Set up Node for static diagrams
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install diagram renderer and Chinese fonts
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium --only-shell
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
       - name: Build and check shared image paths
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           hugo version
-          hugo --gc --minify --baseURL "$PAGES_BASE_URL/"
+          npm run build -- --baseURL "$PAGES_BASE_URL/"
 
       - name: Check in-page article links
         run: python3 scripts/check_article_anchors.py public/posts
